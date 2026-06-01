@@ -1,21 +1,47 @@
-MIT License
+Copyright © 2026 Fernanda Damasceno de Souza. Todos os direitos reservados.
+All Rights Reserved.
 
-Copyright (c) 2026 Fernanda Damas
+================================================================================
+LICENÇA PROPRIETÁRIA — SOFTWARE CONFIDENCIAL
+PROPRIETARY LICENSE — CONFIDENTIAL SOFTWARE
+================================================================================
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Este software, incluindo todo o seu código-fonte, design, documentação,
+estrutura de dados, algoritmos e quaisquer materiais associados (o "Software"),
+é propriedade exclusiva de Fernanda Damasceno de Souza ("Autora") e está
+protegido pelas leis de direitos autorais do Brasil (Lei nº 9.610/1998 e
+Lei nº 9.609/1998 — Lei do Software) e por tratados internacionais.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+PORTUGUÊS
+---------
+1. NENHUMA PERMISSÃO é concedida para usar, copiar, modificar, mesclar,
+   publicar, distribuir, sublicenciar, vender, fazer engenharia reversa ou
+   criar trabalhos derivados deste Software, no todo ou em parte, sem
+   autorização prévia, expressa e por escrito da Autora.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. O acesso a este repositório ou código, quando concedido, é estritamente
+   confidencial e limitado à finalidade autorizada (ex.: avaliação acadêmica,
+   colaboração de pesquisa). Não transfere qualquer direito de propriedade.
+
+3. A demonstração pública (demo/MVP) eventualmente publicada na web destina-se
+   apenas à visualização do produto. Ela não concede licença sobre o
+   código-fonte, que permanece privado e confidencial.
+
+4. Parcerias acadêmicas ou institucionais constituem colaboração de pesquisa
+   e NÃO implicam cessão, licenciamento ou transferência de titularidade do
+   Software, salvo acordo específico assinado pela Autora.
+
+5. Violações estão sujeitas às medidas civis e criminais previstas em lei.
+
+ENGLISH
+-------
+All rights reserved. No permission is granted to use, copy, modify, distribute,
+sell, reverse-engineer, or create derivative works of this Software, in whole or
+in part, without the prior express written consent of the Author. Access, where
+granted, is confidential and limited to the authorized purpose and conveys no
+ownership rights. A publicly hosted demo, if any, is for viewing only and grants
+no license to the source code.
+
+================================================================================
+Contato / Contact: Fernanda Damasceno de Souza — fer.damas96@gmail.com
+================================================================================

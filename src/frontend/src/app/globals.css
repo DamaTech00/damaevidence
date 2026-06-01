@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+:root {
+  /* "tinta" base — branca no escuro, vira navy no tema claro (Cochrane) */
+  --ink: 255, 255, 255;
+
+  /* Dama PRISMA blue palette */
+  --bg-base:     #0E0C1E;
+  --bg-surface:  #110F24;
+  --bg-card:     #16132E;
+  --bg-elevated: #1D1A3A;
+
+  --blue-dark:   #244E86;
+  --blue-mid:    #2E5FA3;
+  --blue-light:  #5B8FCF;
+  --blue-glow:   rgba(46, 95, 163, 0.15);
+  --blue-border: rgba(46, 95, 163, 0.25);
+
+  --text-primary:   #F0EEFF;
+  --text-secondary: rgba(255,255,255,0.55);
+  --text-muted:     rgba(255,255,255,0.28);
+  --border:         rgba(255,255,255,0.07);
+
+  --green:  #2E8B57;
+  --amber:  #FBBF24;
+  --red:    #F87171;
+  --pink:   #F472B6;
+}
+
+/* ── Tema claro (padrão Cochrane) ───────────────────────────── */
+:root[data-theme="light"] {
+  --ink: 23, 33, 58;            /* navy */
+
+  --bg-base:     #FFFFFF;
+  --bg-surface:  #F4F7FB;
+  --bg-card:     #FFFFFF;
+  --bg-elevated: #EDF2F9;
+
+  --blue-dark:   #1F3864;
+  --blue-mid:    #2E5FA3;
+  --blue-light:  #2E5FA3;       /* mais escuro p/ contraste no branco */
+
+  --text-primary:   #16203A;
+  --text-secondary: rgba(23,33,58,0.62);
+  --text-muted:     rgba(23,33,58,0.40);
+  --border:         rgba(23,33,58,0.12);
+}
+
+@theme inline {
+  --color-bg-base:     var(--bg-base);
+  --color-bg-surface:  var(--bg-surface);
+  --color-bg-card:     var(--bg-card);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-blue-dark:   var(--blue-dark);
+  --color-blue-mid:    var(--blue-mid);
+  --color-blue-light:  var(--blue-light);
+  --color-dama-green:  var(--green);
+  --color-dama-amber:  var(--amber);
+  --color-dama-red:    var(--red);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: -apple-system, "SF Pro Display", "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }

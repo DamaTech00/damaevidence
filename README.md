@@ -38,7 +38,7 @@ The AI acts as a methodological co-pilot — helping structure PICO/PICOTT, asse
 - **PRISMA-trAIce compliant** — separate tracking of AI vs. human exclusions
 - **Auto-generated disclosure text** — methods section AI declaration, ready to paste
 - **Vault manager AI** — connects notes, tracks project state, surfaces gaps
-- Open source
+- **Self-hostable** — runs on your own infrastructure (data sovereignty)
 
 ---
 
@@ -46,7 +46,7 @@ The AI acts as a methodological co-pilot — helping structure PICO/PICOTT, asse
 
 |  | Rayyan | Covidence | RevMan | **Dama** |
 |---|---|---|---|---|
-| Open source | ❌ | ❌ | ❌ | ✅ |
+| Self-hostable | ❌ | ❌ | ❌ | ✅ |
 | PICOTT overlay | ❌ | ❌ | ❌ | ✅ |
 | AI conflict analysis | ❌ | ❌ | ❌ | ✅ |
 | Full-text AI chat | ❌ | ❌ | ❌ | ✅ |
@@ -73,14 +73,22 @@ The AI acts as a methodological co-pilot — helping structure PICO/PICOTT, asse
 
 ## Founded by
 
-[Fernanda Damas](https://github.com/ferdamas96) — physician, researcher, and the first Dama user.
+[Fernanda Damasceno de Souza](https://github.com/ferdamas96) — physician-in-training, researcher, and the first Dama user.
 
 ---
 
-## License
+## License & Confidentiality
 
-[MIT](LICENSE)
+**Proprietary — All Rights Reserved.** © 2026 Fernanda Damasceno de Souza.
+
+This is private, confidential software. No permission is granted to use, copy,
+modify, distribute, or reverse-engineer the source code without prior written
+consent of the author. A publicly hosted demo, if any, is for viewing only and
+grants no rights over the source. See [LICENSE](LICENSE).
+
+> For academic evaluation or research collaboration, contact the author. Access
+> is shared in confidence and conveys no ownership or license.
 
 ## Contributing
 
-Coming soon — MVP first.
+Not open to external contributions at this stage (private MVP).

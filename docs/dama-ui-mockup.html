@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dama</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+button,textarea,input{font-family:inherit}
+body{
+  font-family:-apple-system,'SF Pro Display','Inter',system-ui,sans-serif;
+  background:#0E0C1E;color:rgba(255,255,255,.88);
+  height:100vh;overflow:hidden;display:flex;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:208px;min-width:208px;background:#110F24;
+  display:flex;flex-direction:column;height:100vh;overflow:hidden;
+  border-right:1px solid rgba(255,255,255,.06);
+}
+.s-logo{
+  padding:15px 17px 13px;display:flex;align-items:center;gap:9px;
+  border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0;
+}
+.s-mark{
+  width:25px;height:25px;border-radius:6px;background:#1D4ED8;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;color:#fff;flex-shrink:0;
+}
+.s-word{font-size:17px;font-weight:700;letter-spacing:-.04em}
+.s-proj{
+  padding:8px 17px 6px;font-size:11px;color:rgba(255,255,255,.38);
+  line-height:1.4;font-weight:500;flex-shrink:0;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.s-nav{flex:1;overflow-y:auto;padding:4px 0}
+.s-nav::-webkit-scrollbar{display:none}
+.s-grp{margin-bottom:2px}
+.s-grp-lbl{
+  font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:rgba(255,255,255,.2);padding:10px 17px 3px;
+}
+.s-item{
+  display:flex;align-items:center;height:30px;padding:0 17px;
+  font-size:12.5px;color:rgba(255,255,255,.48);cursor:pointer;
+  transition:all .1s;position:relative;user-select:none;gap:0;
+}
+.s-item.demo:hover{color:rgba(255,255,255,.78);background:rgba(255,255,255,.04)}
+.s-item.cur{
+  color:rgba(255,255,255,.92);background:rgba(37,99,235,.16);font-weight:500;
+}
+.s-item.cur::before{
+  content:'';position:absolute;left:0;top:20%;bottom:20%;
+  width:2px;background:#2563EB;border-radius:0 2px 2px 0;
+}
+.s-item.dim{opacity:.25;pointer-events:none}
+.s-lbl{flex:1}
+.s-tag{font-size:10px;color:rgba(255,255,255,.28);margin-right:2px}
+.s-tag.g{color:#34D399}
+.s-bdg{
+  font-size:10px;font-weight:700;background:#1D4ED8;color:#fff;
+  padding:1px 6px;border-radius:9px;min-width:18px;text-align:center;
+}
+.s-bdg.am{background:rgba(180,83,9,.8);color:#FDE68A}
+.s-bottom{padding:10px 17px;border-top:1px solid rgba(255,255,255,.06);flex-shrink:0}
+.s-stat-row{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px}
+.s-chip{
+  background:rgba(255,255,255,.05);padding:2px 7px;border-radius:3px;
+  font-size:10px;color:rgba(255,255,255,.35);display:flex;gap:4px;
+}
+.s-chip .v{color:rgba(255,255,255,.7);font-weight:600}
+.s-blind{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.s-bdot{width:5px;height:5px;border-radius:50%;background:#2563EB;animation:bl 2s ease-in-out infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.3}}
+.s-blbl{font-size:10px;color:rgba(255,255,255,.35)}
+.s-kap{font-size:11px;font-weight:700;color:#34D399;margin-left:auto}
+.s-user{display:flex;align-items:center;gap:9px;padding:8px 0 0;border-top:1px solid rgba(255,255,255,.06);margin-top:5px}
+.s-av{width:27px;height:27px;border-radius:50%;background:linear-gradient(135deg,#1E3A8A,#2563EB);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.s-uname{font-size:12px;font-weight:600;color:rgba(255,255,255,.82)}
+.s-urole{font-size:10px;color:rgba(255,255,255,.3)}
+
+/* ── SCREENS ── */
+.screens{flex:1;display:flex;overflow:hidden}
+.screen{display:none;flex:1;flex-direction:column;overflow:hidden}
+.screen.active{display:flex}
+.screen-body{flex:1;display:flex;overflow:hidden}
+
+/* Topbar */
+.tb{
+  height:50px;padding:0 20px;border-bottom:1px solid rgba(255,255,255,.06);
+  display:flex;align-items:center;gap:14px;flex-shrink:0;background:#0E0C1E;
+}
+.tb-t{font-size:13px;font-weight:600;letter-spacing:-.01em;margin-bottom:3px}
+.tb-s{font-size:10px;color:rgba(255,255,255,.3)}
+.tb-r{display:flex;gap:5px;margin-left:auto;align-items:center}
+.tbtn{
+  padding:4px 10px;border-radius:5px;font-size:11px;
+  background:rgba(255,255,255,.07);border:none;color:rgba(255,255,255,.5);
+  cursor:pointer;transition:all .12s;
+}
+.tbtn:hover{background:rgba(255,255,255,.12);color:rgba(255,255,255,.88)}
+.tbtn.ac{background:rgba(37,99,235,.2);color:#60A5FA}
+.tbtn.ac:hover{background:rgba(37,99,235,.3)}
+.tb-prog{display:flex;align-items:center;gap:8px}
+.prog-track{width:200px;height:2px;background:rgba(255,255,255,.08);border-radius:1px;overflow:hidden}
+.prog-fill{height:100%;background:#2563EB;border-radius:1px}
+.prog-txt{font-size:11px;color:rgba(255,255,255,.38)}
+
+/* Right panel */
+.rp{
+  width:248px;min-width:248px;background:#110F24;
+  border-left:1px solid rgba(255,255,255,.06);
+  display:flex;flex-direction:column;overflow-y:auto;
+}
+.rp-sec{padding:13px 13px;border-bottom:1px solid rgba(255,255,255,.05)}
+.rp-head{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.22);margin-bottom:9px}
+.ref-item{display:flex;align-items:flex-start;gap:7px;margin-bottom:7px}
+.ref-k{font-size:9px;font-weight:800;padding:2px 5px;border-radius:3px;flex-shrink:0;margin-top:1px}
+.ref-lbl{font-size:9px;color:rgba(255,255,255,.28);margin-bottom:1px}
+.ref-v{font-size:11px;color:rgba(255,255,255,.52);line-height:1.4}
+.sim-card{padding:8px 9px;border-radius:4px;margin-bottom:4px;background:rgba(255,255,255,.04)}
+.sim-t{font-size:11px;color:rgba(255,255,255,.58);line-height:1.4;margin-bottom:4px}
+.sim-f{display:flex;justify-content:space-between}
+.sim-y{font-size:10px;color:rgba(255,255,255,.28)}
+.sim-p{font-size:10px;font-weight:600;color:#34D399}
+
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+
+/* ── S1 SCREENING ── */
+.ms{flex:1;overflow-y:auto;padding:16px 20px;display:flex;justify-content:center}
+.aa{width:100%;max-width:672px}
+.a-ctr-row{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.a-num{font-size:11px;color:rgba(255,255,255,.26)}
+.a-div{flex:1;height:1px;background:rgba(255,255,255,.06)}
+.acard{background:#16132E;border-radius:5px;padding:20px 22px;margin-bottom:11px}
+.a-title{font-size:14.5px;font-weight:600;color:rgba(255,255,255,.92);line-height:1.55;margin-bottom:7px;letter-spacing:-.015em}
+.a-meta{font-size:11px;color:rgba(255,255,255,.3);margin-bottom:12px;display:flex;gap:5px;flex-wrap:wrap}
+.a-meta em{color:rgba(255,255,255,.5);font-style:italic}
+.a-abs{font-size:13px;color:rgba(255,255,255,.52);line-height:1.8;margin-bottom:15px}
+.pbox{padding:11px 13px;border-radius:4px;margin-bottom:16px;background:rgba(255,255,255,.03);border-left:2px solid rgba(37,99,235,.4)}
+.phdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.p-lbl{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.22)}
+.p-match{font-size:11px;font-weight:700;color:#2563EB}
+.pchips{display:flex;flex-wrap:wrap;gap:5px}
+.pchip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:3px;background:rgba(255,255,255,.05)}
+.pk{font-size:9px;font-weight:800}
+.pv{font-size:11px;color:rgba(255,255,255,.55)}
+.dec-row{display:flex;gap:7px;margin-bottom:7px}
+.bdec{
+  flex:1;padding:9px;border-radius:5px;font-size:12.5px;font-weight:600;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  gap:5px;transition:background .12s;border:none;
+}
+.bdec.i{background:rgba(52,211,153,.1);color:#34D399}
+.bdec.i:hover,.bdec.i.on{background:rgba(52,211,153,.2)}
+.bdec.m{background:rgba(251,191,36,.1);color:#FBBF24}
+.bdec.m:hover,.bdec.m.on{background:rgba(251,191,36,.2)}
+.bdec.e{background:rgba(248,113,113,.1);color:#F87171}
+.bdec.e:hover,.bdec.e.on{background:rgba(248,113,113,.2)}
+.bmic{
+  width:36px;border-radius:5px;background:rgba(255,255,255,.06);
+  border:none;color:rgba(255,255,255,.32);font-size:14px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s;
+}
+.bmic:hover,.bmic.on{background:rgba(37,99,235,.2);color:#60A5FA}
+.kbd-row{display:flex;justify-content:center;gap:20px}
+.kh{font-size:10px;color:rgba(255,255,255,.22)}
+kbd{padding:1px 5px;border-radius:3px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);font-family:monospace;margin-right:3px;font-size:10px}
+.exc-panel{
+  margin-top:9px;padding:10px 12px;border-radius:4px;
+  background:rgba(248,113,113,.05);border-left:2px solid rgba(248,113,113,.4);display:none;
+}
+.exc-panel.on{display:block}
+.exc-ttl{font-size:10px;font-weight:600;color:#F87171;letter-spacing:.05em;text-transform:uppercase;margin-bottom:7px}
+.exc-chips{display:flex;flex-wrap:wrap;gap:4px}
+.echip{
+  padding:3px 9px;border-radius:12px;font-size:11px;cursor:pointer;
+  background:rgba(255,255,255,.05);color:rgba(255,255,255,.48);border:none;transition:all .11s;
+}
+.echip:hover,.echip.on{background:rgba(248,113,113,.15);color:#F87171}
+.a-nav{display:flex;justify-content:space-between;align-items:center}
+.bnav{
+  padding:6px 13px;border-radius:5px;font-size:11.5px;
+  background:rgba(255,255,255,.06);border:none;color:rgba(255,255,255,.48);cursor:pointer;transition:all .12s;
+}
+.bnav:hover{background:rgba(255,255,255,.1);color:rgba(255,255,255,.88)}
+.bnav.nx{background:rgba(37,99,235,.15);color:#60A5FA}
+.nctr{font-size:11px;color:rgba(255,255,255,.25)}
+.dec-txt{font-size:11px;color:rgba(255,255,255,.5);line-height:1.7}
+.dec-txt .r{color:#F87171;font-weight:600}
+
+/* ── S2 FULLTEXT ── */
+.ft-body{flex:1;display:flex;overflow:hidden}
+.ft-art{flex:1;overflow-y:auto;padding:17px 23px;border-right:1px solid rgba(255,255,255,.06)}
+.ft-chat{width:328px;min-width:328px;background:#110F24;display:flex;flex-direction:column;overflow:hidden}
+.ft-tbar{padding-bottom:11px;margin-bottom:11px;border-bottom:1px solid rgba(255,255,255,.06)}
+.ft-title{font-size:14px;font-weight:600;color:rgba(255,255,255,.9);line-height:1.5;margin-bottom:5px;letter-spacing:-.015em}
+.ft-meta{font-size:11px;color:rgba(255,255,255,.3);display:flex;gap:5px;flex-wrap:wrap}
+.ft-meta em{color:rgba(255,255,255,.5);font-style:italic}
+.ft-doi{color:#2563EB;font-size:10px;cursor:pointer;text-decoration:underline}
+.hl-bar{display:flex;gap:4px;align-items:center;padding:6px 0 10px;flex-wrap:wrap}
+.hl-lbl{font-size:10px;color:rgba(255,255,255,.28);margin-right:2px}
+.hlbtn{
+  padding:2px 9px;border-radius:3px;font-size:10px;font-weight:700;
+  cursor:pointer;letter-spacing:.04em;border:none;transition:all .11s;
+  background:rgba(255,255,255,.06);color:rgba(255,255,255,.4);
+}
+.hlbtn.hp{color:#60A5FA}.hlbtn.hp:hover,.hlbtn.hp.on{background:rgba(96,165,250,.14)}
+.hlbtn.hi{color:#60A5FA}.hlbtn.hi:hover,.hlbtn.hi.on{background:rgba(167,139,250,.14)}
+.hlbtn.hc{color:#FBBF24}.hlbtn.hc:hover,.hlbtn.hc.on{background:rgba(251,191,36,.14)}
+.hlbtn.ho{color:#34D399}.hlbtn.ho:hover,.hlbtn.ho.on{background:rgba(52,211,153,.14)}
+.hlbtn.ht{color:#F472B6}.hlbtn.ht:hover,.hlbtn.ht.on{background:rgba(244,114,182,.14)}
+.hlbtn.hw{color:#FB923C}.hlbtn.hw:hover,.hlbtn.hw.on{background:rgba(251,146,60,.14)}
+.ft-sh{font-size:10px;font-weight:700;color:rgba(255,255,255,.3);letter-spacing:.07em;text-transform:uppercase;margin:15px 0 7px}
+.ft-p{font-size:13px;color:rgba(255,255,255,.52);line-height:1.85;margin-bottom:9px}
+.ft-p strong{color:rgba(255,255,255,.82)}
+.hlp{background:rgba(96,165,250,.14);border-bottom:1.5px solid rgba(96,165,250,.5);border-radius:2px;padding:0 2px}
+.hli{background:rgba(167,139,250,.14);border-bottom:1.5px solid rgba(167,139,250,.5);border-radius:2px;padding:0 2px}
+.hlc{background:rgba(251,191,36,.14);border-bottom:1.5px solid rgba(251,191,36,.5);border-radius:2px;padding:0 2px}
+.hlo{background:rgba(52,211,153,.14);border-bottom:1.5px solid rgba(52,211,153,.5);border-radius:2px;padding:0 2px}
+.hlt{background:rgba(244,114,182,.14);border-bottom:1.5px solid rgba(244,114,182,.5);border-radius:2px;padding:0 2px}
+.hlw{background:rgba(251,146,60,.14);border-bottom:1.5px solid rgba(251,146,60,.5);border-radius:2px;padding:0 2px}
+.ft-dec{padding:12px 0 0;border-top:1px solid rgba(255,255,255,.06);margin-top:8px}
+.ft-dec-lbl{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.25);margin-bottom:7px}
+.ft-dec-row{display:flex;gap:6px}
+.bft{
+  flex:1;padding:9px;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer;
+  background:rgba(255,255,255,.06);border:none;color:rgba(255,255,255,.5);
+  display:flex;align-items:center;justify-content:center;gap:5px;transition:all .12s;
+}
+.bft.fi{color:#34D399}.bft.fi:hover{background:rgba(52,211,153,.14)}
+.bft.fe{color:#F87171}.bft.fe:hover{background:rgba(248,113,113,.14)}
+.bft.fr{color:#60A5FA}.bft.fr:hover{background:rgba(37,99,235,.14)}
+
+/* Chat (AI + Team) */
+.ch-hdr{
+  padding:11px 13px;border-bottom:1px solid rgba(255,255,255,.06);
+  display:flex;align-items:center;gap:8px;flex-shrink:0;
+}
+.ch-icon{
+  width:22px;height:22px;border-radius:5px;background:#1D4ED8;
+  display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;
+}
+.ch-name{font-size:12px;font-weight:600}
+.ch-sub{font-size:10px;color:rgba(255,255,255,.3)}
+.ch-msgs{flex:1;overflow-y:auto;padding:11px;display:flex;flex-direction:column;gap:10px}
+.cmsg{display:flex;gap:6px}
+.cmsg.um{flex-direction:row-reverse}
+.cav{
+  width:21px;height:21px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:700;color:#fff;margin-top:2px;
+}
+.cav.ai{background:#1D4ED8}.cav.usr{background:#374151}
+.cbub{max-width:83%;padding:7px 10px;font-size:12px;line-height:1.65}
+.cmsg.ai-m .cbub{background:rgba(255,255,255,.06);color:rgba(255,255,255,.7);border-radius:3px 10px 10px 10px}
+.cmsg.um .cbub{background:#1E40AF;color:rgba(255,255,255,.95);border-radius:10px 3px 10px 10px}
+.cbub strong{color:rgba(255,255,255,.92)}
+.cbub .gn{color:#34D399}.cbub .am{color:#FBBF24}.cbub .pu{color:#60A5FA}
+.ch-sugs{padding:0 11px 7px;flex-shrink:0}
+.sug-hd{font-size:9px;color:rgba(255,255,255,.25);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.csug{
+  display:block;width:100%;text-align:left;font-size:10.5px;color:rgba(255,255,255,.38);
+  padding:5px 9px;border-radius:4px;border:none;cursor:pointer;
+  background:rgba(255,255,255,.04);margin-bottom:3px;transition:all .11s;
+}
+.csug:hover{background:rgba(37,99,235,.1);color:rgba(255,255,255,.7)}
+.ch-in-row{padding:8px 9px;border-top:1px solid rgba(255,255,255,.06);display:flex;gap:6px;flex-shrink:0}
+.ch-in{
+  flex:1;background:rgba(255,255,255,.07);border:none;border-radius:6px;
+  padding:7px 10px;font-size:11.5px;color:rgba(255,255,255,.88);outline:none;resize:none;
+}
+.ch-in::placeholder{color:rgba(255,255,255,.25)}
+.ch-in:focus{background:rgba(255,255,255,.1)}
+.ch-send{
+  width:30px;height:30px;border-radius:6px;background:#1D4ED8;
+  border:none;color:#fff;cursor:pointer;font-size:13px;
+  display:flex;align-items:center;justify-content:center;transition:all .12s;
+}
+.ch-send:hover{background:#2563EB}
+
+/* ── S3 CONFLICTS ── */
+.cf-scr{flex:1;overflow-y:auto;padding:16px 20px;display:flex;justify-content:center}
+.cf-area{width:100%;max-width:700px}
+.cf-badge{
+  font-size:10px;font-weight:700;padding:2px 9px;border-radius:3px;
+  background:rgba(251,191,36,.14);color:#FBBF24;letter-spacing:.05em;
+  display:inline-block;margin-bottom:10px;
+}
+.cf-art{background:#16132E;border-radius:5px;padding:13px 16px;margin-bottom:12px;border-left:3px solid rgba(251,191,36,.4)}
+.cf-title{font-size:14px;font-weight:600;line-height:1.5;margin-bottom:5px}
+.cf-meta{font-size:11px;color:rgba(255,255,255,.32);display:flex;gap:5px;flex-wrap:wrap}
+.cf-meta em{color:rgba(255,255,255,.5);font-style:italic}
+.pmini{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.pmtag{font-size:10px;padding:2px 8px;border-radius:3px;background:rgba(255,255,255,.05);display:flex;gap:3px;align-items:center}
+.pmk{font-size:8px;font-weight:800}
+.rev-row{display:flex;gap:9px;margin-bottom:11px}
+.revc{flex:1;padding:12px 13px;border-radius:5px;background:#16132E}
+.revc.ri{border-left:3px solid rgba(52,211,153,.5)}
+.revc.re{border-left:3px solid rgba(248,113,113,.5)}
+.rvh{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.rvav{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;flex-shrink:0}
+.rvav.a{background:#1E3A8A}.rvav.b{background:#0E7490}
+.rvname{font-size:11.5px;font-weight:600}.rvrole{font-size:10px;color:rgba(255,255,255,.3)}
+.rvdi{margin-left:auto;font-size:10.5px;font-weight:700}
+.rvdi.ig{color:#34D399}.rvdi.ir{color:#F87171}
+.rvnote{font-size:11px;color:rgba(255,255,255,.52);line-height:1.55;margin-bottom:5px}
+.rvreason{font-size:10px;color:#F87171;background:rgba(248,113,113,.1);padding:2px 7px;border-radius:3px;display:inline-block}
+.ai-note{background:rgba(37,99,235,.07);border-left:3px solid #1D4ED8;border-radius:0 5px 5px 0;padding:12px 14px;margin-bottom:11px}
+.an-hdr{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.an-tag{font-size:9px;font-weight:800;letter-spacing:.07em;padding:2px 7px;border-radius:3px;background:rgba(37,99,235,.25);color:#60A5FA}
+.an-title{font-size:12px;font-weight:600}
+.an-text{font-size:12px;color:rgba(255,255,255,.58);line-height:1.7}
+.an-text .hi{color:#60A5FA;font-weight:600}
+.an-rec{margin-top:8px;padding:7px 10px;border-radius:4px;background:rgba(37,99,235,.08);font-size:11px;color:rgba(255,255,255,.58);line-height:1.5}
+.an-rec strong{color:#60A5FA}
+.arb-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.barb{
+  padding:7px 12px;border-radius:5px;font-size:11.5px;font-weight:500;
+  cursor:pointer;border:none;transition:all .12s;background:rgba(255,255,255,.06);color:rgba(255,255,255,.58);
+}
+.barb:hover{background:rgba(255,255,255,.11);color:rgba(255,255,255,.88)}
+.barb.ai{background:rgba(52,211,153,.1);color:#34D399}.barb.ai:hover{background:rgba(52,211,153,.18)}
+.barb.ae{background:rgba(248,113,113,.1);color:#F87171}.barb.ae:hover{background:rgba(248,113,113,.18)}
+.cf-nav{display:flex;justify-content:space-between;align-items:center}
+.cdots{display:flex;gap:5px}
+.cdot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.14);cursor:pointer;transition:all .15s}
+.cdot.on{background:#FBBF24;width:18px;border-radius:4px}
+.cdot.done{background:#34D399}
+.cfl-li{
+  padding:7px 8px;border-radius:4px;margin-bottom:4px;cursor:pointer;
+  background:rgba(255,255,255,.03);display:flex;align-items:center;gap:7px;transition:all .11s;
+}
+.cfl-li:hover{background:rgba(255,255,255,.06)}
+.cfl-li.on{background:rgba(251,191,36,.07)}
+.cld{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.clt{font-size:10.5px;color:rgba(255,255,255,.52);line-height:1.4;flex:1}
+
+/* ── S4 TEAM/PROTOCOL ── */
+.team-split{flex:1;display:flex;overflow:hidden}
+.tl{flex:1;overflow-y:auto;padding:17px 21px;border-right:1px solid rgba(255,255,255,.06)}
+.tr{width:328px;min-width:328px;overflow-y:auto;padding:17px 17px}
+.sectitle{
+  font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:rgba(255,255,255,.25);margin-bottom:11px;padding-bottom:6px;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.pfi{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:10px 12px;border-radius:4px;background:rgba(255,255,255,.04);
+  margin-bottom:6px;transition:background .12s;
+}
+.pfi:hover{background:rgba(255,255,255,.07)}
+.pfk{font-size:9px;font-weight:800;padding:2px 5px;border-radius:3px;flex-shrink:0;margin-top:2px}
+.pflbl{font-size:10px;color:rgba(255,255,255,.3);margin-bottom:2px}
+.pfv{font-size:12px;color:rgba(255,255,255,.82);line-height:1.5}
+.pfedit{
+  margin-left:auto;font-size:10px;color:rgba(255,255,255,.25);cursor:pointer;
+  padding:2px 6px;border-radius:3px;border:none;background:transparent;
+  align-self:flex-start;transition:all .11s;
+}
+.pfedit:hover{color:#60A5FA;background:rgba(37,99,235,.12)}
+.mcells{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+.mcell{padding:8px 10px;border-radius:4px;background:rgba(255,255,255,.04)}
+.mclbl{font-size:10px;color:rgba(255,255,255,.28);margin-bottom:3px}
+.mcv{font-size:12px;font-weight:600;color:rgba(255,255,255,.65)}
+.tmcard{padding:12px 13px;border-radius:5px;background:rgba(255,255,255,.04);margin-bottom:8px}
+.tmhdr{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.tmav{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.tmav.a{background:#1E3A8A}.tmav.b{background:#0E7490}.tmav.c{background:#92400E}
+.tmname{font-size:13px;font-weight:600}.tmrole{font-size:10px;color:rgba(255,255,255,.32)}
+.tmstat{margin-left:auto;font-size:10px;font-weight:600;padding:2px 7px;border-radius:9px}
+.tmstat.on{color:#34D399;background:rgba(52,211,153,.1)}
+.tmstat.wt{color:#FBBF24;background:rgba(251,191,36,.1)}
+.tmprl{display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.3);margin-bottom:4px}
+.tmbar{height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;margin-bottom:9px}
+.tmfill{height:100%;background:#2563EB;border-radius:2px}
+.tmsts{display:flex;gap:12px}
+.tmsv{font-size:13px;font-weight:700;color:rgba(255,255,255,.75)}
+.tmsl{font-size:10px;color:rgba(255,255,255,.3)}
+.binv{
+  width:100%;padding:9px;border-radius:5px;border:1px dashed rgba(255,255,255,.14);
+  background:transparent;color:rgba(255,255,255,.3);font-size:12px;cursor:pointer;
+  transition:all .12s;margin-top:2px;
+}
+.binv:hover{border-color:rgba(37,99,235,.4);color:#60A5FA}
+.actfeed{margin-top:14px}
+.actitem{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.adot{width:5px;height:5px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.atxt{font-size:11px;color:rgba(255,255,255,.52);line-height:1.5}
+.atime{font-size:10px;color:rgba(255,255,255,.25);margin-top:1px}
+.awho{font-weight:600;color:rgba(255,255,255,.75)}
+
+/* ── S5 TEAM CHAT ── */
+.tc-body{flex:1;display:flex;overflow:hidden}
+.tc-left{
+  width:178px;min-width:178px;background:#110F24;
+  border-right:1px solid rgba(255,255,255,.06);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.tc-l-hdr{
+  padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.06);
+  font-size:11px;font-weight:600;color:rgba(255,255,255,.45);flex-shrink:0;
+}
+.tc-grp{padding:6px 0}
+.tc-glbl{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.2);padding:7px 14px 3px}
+.tc-ch{
+  display:flex;align-items:center;height:28px;padding:0 14px;
+  font-size:12px;color:rgba(255,255,255,.42);cursor:pointer;transition:all .1s;gap:6px;
+}
+.tc-ch:hover{color:rgba(255,255,255,.75);background:rgba(255,255,255,.04)}
+.tc-ch.ac{color:rgba(255,255,255,.9);background:rgba(37,99,235,.14);font-weight:500}
+.tc-ch-sig{font-size:11px;color:rgba(255,255,255,.28);width:13px}
+.tc-ch-lbl{flex:1}
+.tc-ch-bdg{font-size:9px;font-weight:700;background:rgba(248,113,113,.7);color:#fff;padding:1px 5px;border-radius:8px}
+.tc-notif-sec{padding:10px;border-top:1px solid rgba(255,255,255,.06);margin-top:auto;flex-shrink:0}
+.tc-notif-btn{
+  width:100%;padding:7px 10px;border-radius:5px;cursor:pointer;
+  background:rgba(37,99,235,.12);border:none;color:#60A5FA;
+  font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:all .12s;
+}
+.tc-notif-btn:hover{background:rgba(37,99,235,.22)}
+.tc-notif-status{margin-top:5px;font-size:10px;color:rgba(255,255,255,.28);text-align:center;line-height:1.4}
+
+.tc-main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.tc-hdr{
+  padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.06);
+  display:flex;align-items:center;gap:8px;flex-shrink:0;
+}
+.tc-hdr-ch{font-size:13px;font-weight:600}
+.tc-hdr-sub{font-size:11px;color:rgba(255,255,255,.3);margin-left:6px}
+.tc-msgs{flex:1;overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:14px}
+.tcmsg{display:flex;gap:10px}
+.tcav{
+  width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:#fff;margin-top:2px;
+}
+.tcav.ai{background:#1D4ED8}.tcav.fa{background:#1E3A8A}.tcav.ma{background:#0E7490}
+.tc-mbody{flex:1}
+.tc-mmeta{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.tc-mname{font-size:13px;font-weight:600}
+.tc-mname.ai{color:#60A5FA}
+.tc-mtime{font-size:10px;color:rgba(255,255,255,.28)}
+.tc-mtext{font-size:13px;color:rgba(255,255,255,.7);line-height:1.6}
+
+/* Rich AI cards in team chat */
+.tc-card{margin-top:5px;border-radius:5px;background:rgba(255,255,255,.04);overflow:hidden}
+.tc-card.goal{border-left:3px solid #2563EB}
+.tc-card.alert{border-left:3px solid #FBBF24}
+.tc-card.update{border-left:3px solid #34D399}
+.tc-card-hdr{padding:9px 12px;display:flex;align-items:center;gap:7px}
+.tc-card-icon{font-size:14px}
+.tc-card-title{font-size:12px;font-weight:700}
+.tc-card-title.goal{color:#60A5FA}
+.tc-card-title.alert{color:#FBBF24}
+.tc-card-title.update{color:#34D399}
+.tc-card-body{padding:0 12px 10px}
+.tc-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05);
+  font-size:12px;
+}
+.tc-row:last-child{border-bottom:none}
+.tc-k{color:rgba(255,255,255,.45)}
+.tc-v{font-weight:600;color:rgba(255,255,255,.82)}
+.tc-v.ok{color:#34D399}.tc-v.wn{color:#FBBF24}.tc-v.pu{color:#60A5FA}
+.tc-prow{display:flex;align-items:center;gap:8px;padding:3px 0}
+.tc-pname{font-size:11px;color:rgba(255,255,255,.45);width:65px}
+.tc-pbar{flex:1;height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.tc-pfill{height:100%;background:#2563EB;border-radius:2px}
+.tc-pnum{font-size:11px;color:rgba(255,255,255,.45);width:65px;text-align:right}
+.tc-card-actions{display:flex;gap:6px;padding:7px 12px;border-top:1px solid rgba(255,255,255,.06)}
+.tca-btn{
+  padding:5px 11px;border-radius:4px;font-size:11px;font-weight:600;
+  cursor:pointer;border:none;transition:all .12s;
+}
+.tca-btn.p{background:rgba(37,99,235,.18);color:#60A5FA}.tca-btn.p:hover{background:rgba(37,99,235,.28)}
+.tca-btn.s{background:rgba(255,255,255,.07);color:rgba(255,255,255,.52)}.tca-btn.s:hover{background:rgba(255,255,255,.12);color:rgba(255,255,255,.88)}
+.tca-btn.n{background:rgba(251,191,36,.1);color:#FBBF24}.tca-btn.n:hover{background:rgba(251,191,36,.2)}
+.tca-btn.em{background:rgba(52,211,153,.1);color:#34D399}.tca-btn.em:hover{background:rgba(52,211,153,.2)}
+
+.tc-in-row{
+  padding:10px 18px;border-top:1px solid rgba(255,255,255,.06);
+  display:flex;gap:8px;align-items:center;flex-shrink:0;
+}
+.tc-input{
+  flex:1;background:rgba(255,255,255,.07);border:none;border-radius:6px;
+  padding:8px 12px;font-size:12px;color:rgba(255,255,255,.88);outline:none;resize:none;
+}
+.tc-input::placeholder{color:rgba(255,255,255,.25)}
+.tc-input:focus{background:rgba(255,255,255,.1)}
+.tc-send{
+  width:32px;height:32px;border-radius:6px;background:#1D4ED8;border:none;
+  color:#fff;cursor:pointer;font-size:13px;
+  display:flex;align-items:center;justify-content:center;transition:all .12s;
+}
+.tc-send:hover{background:#2563EB}
+
+/* ── PRISMA 2020 ── */
+.prisma-flow{display:flex;flex-direction:column;align-items:stretch;max-width:680px}
+.pr-phase-lbl{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.22);padding:4px 0;border-top:1px solid rgba(255,255,255,.06);margin:14px 0 9px;display:flex;align-items:center;gap:10px}
+.pr-phase-lbl:first-child{border-top:none;margin-top:0}
+.pr-phase-lbl::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.04)}
+.pr-flex{display:flex;align-items:flex-start;gap:0}
+.pr-main{min-width:255px;max-width:275px;background:rgba(37,99,235,.09);border:1px solid rgba(37,99,235,.35);border-radius:5px;padding:12px 15px;flex-shrink:0}
+.pr-main-active{border-color:rgba(37,99,235,.7);background:rgba(37,99,235,.14)}
+.pr-exc{flex:1;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:5px;padding:12px 15px}
+.pr-conn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:22px;width:46px;flex-shrink:0}
+.pr-conn-line{width:38px;height:1.5px;background:rgba(37,99,235,.35)}
+.pr-conn-arr{font-size:9px;color:rgba(37,99,235,.5);margin-left:27px;margin-top:-5px}
+.pr-dn{width:275px;display:flex;flex-direction:column;align-items:center}
+.pr-dn-line{width:1.5px;height:22px;background:rgba(37,99,235,.4)}
+.pr-dn-arr{font-size:9px;color:rgba(37,99,235,.5);margin-top:-3px}
+.pr-box-lbl{font-size:10px;color:rgba(255,255,255,.35);margin-bottom:5px}
+.pr-n{font-size:24px;font-weight:700;color:rgba(255,255,255,.9);line-height:1;margin-bottom:5px}
+.pr-red{color:#F87171}.pr-green{color:#34D399}
+.pr-det{font-size:10.5px;color:rgba(255,255,255,.38);line-height:1.65}
+.pr-bar{height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;margin:4px 0}
+.pr-bar-fill{height:100%;background:#2563EB;border-radius:2px}
+.pr-box-final{background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.25);border-radius:5px;padding:12px 15px;max-width:275px}
+.pr-dot{width:5px;height:5px;border-radius:50%;background:#2563EB;display:inline-block;margin-right:5px;animation:bl 2s ease-in-out infinite}
+
+/* ── DISSEMINAÇÃO ── */
+.diss-body{flex:1;overflow-y:auto;padding:18px 24px}
+.diss-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.cong-card{padding:13px 15px;border-radius:5px;background:rgba(255,255,255,.04);border-left:2px solid rgba(255,255,255,.1);transition:all .12s;cursor:pointer}
+.cong-card:hover{background:rgba(255,255,255,.07)}
+.cong-card.urg{border-left-color:#F87171}
+.cong-card.med{border-left-color:#FBBF24}
+.cong-card.ok{border-left-color:#34D399}
+.cong-name{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.85);margin-bottom:4px}
+.cong-org{font-size:10px;color:rgba(255,255,255,.32);margin-bottom:6px}
+.cong-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px}
+.ctag{font-size:9px;padding:2px 7px;border-radius:3px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.45)}
+.ctag.cfm{background:rgba(37,99,235,.12);color:#60A5FA}
+.cong-dl{display:flex;justify-content:space-between;align-items:center}
+.cong-dl-lbl{font-size:10px;color:rgba(255,255,255,.3)}
+.cong-dl-date{font-size:10px;font-weight:700}
+.cong-dl-date.urg{color:#F87171}
+.cong-dl-date.med{color:#FBBF24}
+.cong-dl-date.ok{color:#34D399}
+
+.jnl-card{padding:11px 14px;border-radius:5px;background:rgba(255,255,255,.04);margin-bottom:6px;display:flex;gap:12px;align-items:center;transition:all .12s;cursor:pointer}
+.jnl-card:hover{background:rgba(255,255,255,.07)}
+.jnl-rank{width:32px;height:32px;border-radius:5px;background:rgba(37,99,235,.15);border:1px solid rgba(37,99,235,.3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#60A5FA;flex-shrink:0}
+.jnl-body{flex:1}
+.jnl-name{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.85);margin-bottom:3px}
+.jnl-meta{font-size:10px;color:rgba(255,255,255,.35);display:flex;gap:8px}
+.jnl-if{color:#34D399;font-weight:700}
+.jnl-qualis{color:#60A5FA}
+.jnl-match{font-size:11px;font-weight:700;color:#2563EB;background:rgba(37,99,235,.12);padding:2px 8px;border-radius:3px;flex-shrink:0}
+.ai-sug-box{background:rgba(37,99,235,.07);border-left:2px solid rgba(37,99,235,.4);border-radius:0 5px 5px 0;padding:11px 14px;margin-bottom:16px}
+.ai-sug-lbl{font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#60A5FA;margin-bottom:5px}
+.ai-sug-txt{font-size:12px;color:rgba(255,255,255,.6);line-height:1.65}
+
+/* ── ANALYSIS ── */
+.anlys-body{flex:1;display:flex;overflow:hidden}
+.anlys-main{flex:1;overflow-y:auto;padding:18px 22px}
+.anlys-rp{width:262px;min-width:262px;background:#110F24;border-left:1px solid rgba(255,255,255,.06);overflow-y:auto;padding:14px 14px}
+.meth-card{padding:13px 15px;border-radius:5px;margin-bottom:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);transition:all .14s;cursor:pointer;position:relative}
+.meth-card:hover{background:rgba(255,255,255,.07);border-color:rgba(37,99,235,.25)}
+.meth-card.sel{background:rgba(37,99,235,.1);border-color:rgba(37,99,235,.45)}
+.meth-card.sel::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#2563EB;border-radius:3px 0 0 3px}
+.meth-tag{display:inline-flex;align-items:center;gap:5px;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:3px;margin-bottom:8px}
+.meth-tag.rec{background:rgba(52,211,153,.14);color:#34D399}
+.meth-tag.cons{background:rgba(96,165,250,.14);color:#60A5FA}
+.meth-tag.sub{background:rgba(251,191,36,.14);color:#FBBF24}
+.meth-tag.het{background:rgba(248,113,113,.12);color:#F87171}
+.meth-name{font-size:13px;font-weight:600;color:rgba(255,255,255,.88);margin-bottom:5px;letter-spacing:-.01em}
+.meth-desc{font-size:11.5px;color:rgba(255,255,255,.48);line-height:1.65;margin-bottom:8px}
+.meth-meta{display:flex;flex-wrap:wrap;gap:5px}
+.mpill{font-size:10px;padding:2px 8px;border-radius:3px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.4)}
+.mpill.hi{background:rgba(37,99,235,.1);color:#60A5FA}
+.meth-r-badge{font-size:10px;font-weight:700;color:rgba(255,255,255,.3);background:rgba(255,255,255,.06);padding:1px 6px;border-radius:3px;display:inline-block;margin-bottom:3px}
+/* Forest plot */
+.fp-wrap{background:#16132E;border-radius:5px;padding:16px 18px;margin-bottom:14px;border:1px solid rgba(255,255,255,.06)}
+.fp-title{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.25);margin-bottom:13px}
+.fp-row{display:flex;align-items:center;gap:0;height:26px;position:relative}
+.fp-lbl{width:148px;font-size:11px;color:rgba(255,255,255,.52);flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px}
+.fp-lbl.hd{color:rgba(255,255,255,.28);font-size:10px}
+.fp-plot{flex:1;position:relative;height:26px;border-left:1px solid rgba(255,255,255,.07)}
+.fp-null{position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.1)}
+.fp-ci{position:absolute;top:50%;transform:translateY(-50%);height:1.5px;background:rgba(37,99,235,.5);border-radius:1px}
+.fp-sq{position:absolute;top:50%;transform:translate(-50%,-50%);background:#2563EB;border-radius:1.5px;flex-shrink:0}
+.fp-row.diam .fp-plot::after{content:'';position:absolute;top:50%;transform:translateY(-50%);left:42%;width:14px;height:10px;background:#34D399;clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%)}
+.fp-val{width:58px;font-size:10.5px;color:rgba(255,255,255,.4);flex-shrink:0;text-align:right;padding-left:6px}
+.fp-val.dv{color:#34D399;font-weight:700}
+.fp-row.diam .fp-lbl{font-weight:700;color:rgba(255,255,255,.82)}
+.fp-sub{font-size:9.5px;color:rgba(255,255,255,.28);margin-top:-3px;padding-left:148px}
+/* Heterogeneity stats */
+.het-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px}
+.het-cell{padding:9px 10px;border-radius:4px;background:rgba(255,255,255,.04);text-align:center}
+.het-val{font-size:18px;font-weight:700;line-height:1;margin-bottom:3px}
+.het-lbl{font-size:9px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.05em}
+.het-cell.warn .het-val{color:#FBBF24}
+.het-cell.ok .het-val{color:#34D399}
+.het-cell.hi .het-val{color:#F87171}
+/* R code box */
+.rcode{background:#0A0917;border:1px solid rgba(37,99,235,.2);border-radius:5px;padding:11px 13px;font-family:'SF Mono','Fira Code',monospace;font-size:11px;color:rgba(255,255,255,.55);line-height:1.8;margin-bottom:8px;white-space:pre;overflow-x:auto}
+.rc-c{color:rgba(255,255,255,.25);font-style:italic}
+.rc-k{color:#60A5FA}.rc-f{color:#34D399}.rc-s{color:#FBBF24}.rc-n{color:#F87171}
+.rcode-copy{font-size:10px;color:rgba(37,99,235,.7);cursor:pointer;text-align:right;margin-bottom:10px}
+.rcode-copy:hover{color:#60A5FA}
+
+/* In-app notification toast */
+.toast{
+  position:fixed;bottom:22px;right:22px;
+  background:#1D1A3A;border:1px solid rgba(37,99,235,.3);
+  border-radius:8px;padding:13px 17px;max-width:290px;
+  box-shadow:0 8px 32px rgba(0,0,0,.6);
+  display:none;z-index:1000;
+  animation:slideUp .22s ease;
+}
+.toast.on{display:block}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.toast-t{font-size:12px;font-weight:700;margin-bottom:4px}
+.toast-b{font-size:11px;color:rgba(255,255,255,.58);line-height:1.5}
+.toast-x{position:absolute;top:9px;right:11px;background:none;border:none;color:rgba(255,255,255,.3);cursor:pointer;font-size:15px}
+</style>
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar">
+  <div class="s-logo">
+    <div class="s-mark">d</div>
+    <span class="s-word">dama</span>
+  </div>
+  <div class="s-proj">tE2 vs ADT<br>Breast Cancer</div>
+
+  <nav class="s-nav">
+    <div class="s-grp">
+      <div class="s-grp-lbl">Projeto</div>
+      <div class="s-item demo" data-scr="team" onclick="go('team')">
+        <span class="s-lbl">Protocol</span>
+        <span class="s-tag g">done</span>
+      </div>
+      <div class="s-item dim">
+        <span class="s-lbl">Import</span>
+        <span class="s-tag g">done</span>
+      </div>
+    </div>
+    <div class="s-grp">
+      <div class="s-grp-lbl">Revisão</div>
+      <div class="s-item demo" data-scr="screening" onclick="go('screening')">
+        <span class="s-lbl">Screening</span>
+        <span class="s-tag">312/847</span>
+      </div>
+      <div class="s-item demo" data-scr="fulltext" onclick="go('fulltext')">
+        <span class="s-lbl">Full-text</span>
+      </div>
+      <div class="s-item demo" data-scr="conflicts" onclick="go('conflicts')">
+        <span class="s-lbl">Conflicts</span>
+        <span class="s-bdg">5</span>
+      </div>
+      <div class="s-item demo" data-scr="prisma" onclick="go('prisma')">
+        <span class="s-lbl">PRISMA 2020</span>
+      </div>
+      <div class="s-item dim"><span class="s-lbl">Extraction</span></div>
+      <div class="s-item demo" data-scr="anlys" onclick="go('anlys')"><span class="s-lbl">Analysis</span><span class="s-bdg" style="background:rgba(37,99,235,.7)">AI</span></div>
+      <div class="s-item dim"><span class="s-lbl">Manuscript</span></div>
+    </div>
+    <div class="s-grp">
+      <div class="s-grp-lbl">Publicação</div>
+      <div class="s-item demo" data-scr="disseminar" onclick="go('disseminar')">
+        <span class="s-lbl">Radar</span>
+        <span class="s-bdg" style="background:rgba(37,99,235,.7)">AI</span>
+      </div>
+      <div class="s-item dim"><span class="s-lbl">Graphical Abstract</span></div>
+      <div class="s-item dim"><span class="s-lbl">Poster</span></div>
+      <div class="s-item dim"><span class="s-lbl">LaTeX</span></div>
+    </div>
+    <div class="s-grp">
+      <div class="s-grp-lbl">Equipe</div>
+      <div class="s-item demo" data-scr="team" onclick="go('team')">
+        <span class="s-lbl">Visão geral</span>
+      </div>
+      <div class="s-item demo" data-scr="teamchat" onclick="go('teamchat')">
+        <span class="s-lbl">Chat</span>
+        <span class="s-bdg am">3</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="s-bottom">
+    <div class="s-stat-row">
+      <div class="s-chip"><span>T</span><span class="v">847</span></div>
+      <div class="s-chip"><span>✓</span><span class="v" style="color:#34D399">89</span></div>
+      <div class="s-chip"><span>✗</span><span class="v" style="color:#F87171">218</span></div>
+      <div class="s-chip"><span>?</span><span class="v" style="color:#FBBF24">5</span></div>
+    </div>
+    <div class="s-blind">
+      <div class="s-bdot"></div>
+      <span class="s-blbl">Blind ativo</span>
+      <span class="s-kap">κ 0.81</span>
+    </div>
+    <div class="s-user">
+      <div class="s-av">F</div>
+      <div>
+        <div class="s-uname">Fernanda D.</div>
+        <div class="s-urole">Reviewer 1</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══ SCREENS ═══ -->
+<div class="screens">
+
+<!-- ── S1 SCREENING ── -->
+<div class="screen" id="screen-screening">
+  <div class="tb">
+    <div style="flex:1">
+      <div class="tb-t">Title / Abstract Screening</div>
+      <div class="tb-prog">
+        <div class="prog-track"><div class="prog-fill" style="width:36.8%"></div></div>
+        <span class="prog-txt">312 / 847 · 36.8%</span>
+      </div>
+    </div>
+    <div class="tb-r">
+      <button class="tbtn">Filter</button>
+      <button class="tbtn">Sort</button>
+      <button class="tbtn">Jump</button>
+    </div>
+  </div>
+  <div class="screen-body">
+    <div class="ms">
+      <div class="aa">
+        <div class="a-ctr-row">
+          <span class="a-num">313 / 847</span>
+          <div class="a-div"></div>
+        </div>
+        <div class="acard">
+          <h2 class="a-title">Estradiol valerate versus testosterone undecanoate in transgender women: effects on cardiovascular risk markers — a randomized controlled trial</h2>
+          <div class="a-meta">
+            <span>Costa et al.</span><span>·</span><span>2023</span><span>·</span>
+            <em>J Clin Endocrinol Metab</em>
+          </div>
+          <p class="a-abs">Background: Gender-affirming hormone therapy significantly impacts cardiovascular risk in transgender women, yet comparative data between regimens remain scarce. Methods: RCT with 124 participants (EV 2mg/day vs TU 1000mg/12wk), 12-month follow-up. Results: EV showed superior LDL reduction (−18.4 mg/dL, 95%CI −24.1 to −12.7) and triglycerides vs TU; no significant difference in systolic BP.</p>
+
+          <div class="pbox">
+            <div class="phdr">
+              <span class="p-lbl">PICOTT extraído pela IA</span>
+              <span class="p-match">▲ 94% match</span>
+            </div>
+            <div class="pchips">
+              <div class="pchip"><span class="pk" style="color:#60A5FA">P</span><span class="pv">Transgender women (n=124)</span></div>
+              <div class="pchip"><span class="pk" style="color:#60A5FA">I</span><span class="pv">Estradiol valerate 2mg/day</span></div>
+              <div class="pchip"><span class="pk" style="color:#FBBF24">C</span><span class="pv">Testosterone undecanoate</span></div>
+              <div class="pchip"><span class="pk" style="color:#34D399">O</span><span class="pv">CV risk, lipid profile, BMI</span></div>
+              <div class="pchip"><span class="pk" style="color:#F472B6">T</span><span class="pv">RCT · 12 months</span></div>
+            </div>
+          </div>
+
+          <div class="dec-row">
+            <button class="bdec i" id="bi" onclick="dec('i')">✓ Include</button>
+            <button class="bdec m" id="bm" onclick="dec('m')">? Maybe</button>
+            <button class="bdec e" id="be" onclick="dec('e')">✕ Exclude</button>
+            <button class="bmic" id="bmic" onclick="micTog()">🎙</button>
+          </div>
+          <div class="kbd-row">
+            <span class="kh"><kbd style="color:#34D399">I</kbd>Include</span>
+            <span class="kh"><kbd style="color:#FBBF24">?</kbd>Maybe</span>
+            <span class="kh"><kbd style="color:#F87171">E</kbd>Exclude</span>
+          </div>
+          <div class="exc-panel" id="ep">
+            <div class="exc-ttl">Motivo de exclusão</div>
+            <div class="exc-chips">
+              <button class="echip" onclick="selR(this)">Wrong population</button>
+              <button class="echip" onclick="selR(this)">Wrong intervention</button>
+              <button class="echip" onclick="selR(this)">Wrong outcome</button>
+              <button class="echip" onclick="selR(this)">Wrong design</button>
+              <button class="echip" onclick="selR(this)">Wrong time horizon</button>
+              <button class="echip" onclick="selR(this)">Not original data</button>
+            </div>
+          </div>
+        </div>
+        <div class="a-nav">
+          <button class="bnav">← Anterior</button>
+          <span class="nctr">313 de 847</span>
+          <button class="bnav nx">Próximo →</button>
+        </div>
+      </div>
+    </div>
+    <aside class="rp">
+      <div class="rp-sec">
+        <div class="rp-head">PICOTT do Protocolo</div>
+        <div class="ref-item">
+          <span class="ref-k" style="color:#60A5FA;background:rgba(96,165,250,.12)">P</span>
+          <div><div class="ref-lbl">Population</div><div class="ref-v">Transgender women on HRT</div></div>
+        </div>
+        <div class="ref-item">
+          <span class="ref-k" style="color:#60A5FA;background:rgba(167,139,250,.12)">I</span>
+          <div><div class="ref-lbl">Intervention</div><div class="ref-v">Estradiol-based regimens</div></div>
+        </div>
+        <div class="ref-item">
+          <span class="ref-k" style="color:#FBBF24;background:rgba(251,191,36,.12)">C</span>
+          <div><div class="ref-lbl">Comparator</div><div class="ref-v">Testosterone-based / no HRT</div></div>
+        </div>
+        <div class="ref-item">
+          <span class="ref-k" style="color:#34D399;background:rgba(52,211,153,.12)">O</span>
+          <div><div class="ref-lbl">Outcome</div><div class="ref-v">CV outcomes, QoL, safety</div></div>
+        </div>
+        <div class="ref-item">
+          <span class="ref-k" style="color:#F472B6;background:rgba(244,114,182,.12)">T</span>
+          <div><div class="ref-lbl">Time / Type</div><div class="ref-v">RCT, cohort ≥ 6mo</div></div>
+        </div>
+      </div>
+      <div class="rp-sec">
+        <div class="rp-head">Similares incluídos</div>
+        <div class="sim-card"><div class="sim-t">Estradiol vs. testosterone in TGW: lipid outcomes</div><div class="sim-f"><span class="sim-y">2022</span><span class="sim-p">91%</span></div></div>
+        <div class="sim-card"><div class="sim-t">Cardiovascular risk in transgender women on HRT</div><div class="sim-f"><span class="sim-y">2021</span><span class="sim-p">87%</span></div></div>
+        <div class="sim-card"><div class="sim-t">HRT regimens and BMI in gender-affirming care</div><div class="sim-f"><span class="sim-y">2023</span><span class="sim-p">79%</span></div></div>
+      </div>
+      <div class="rp-sec" style="border-bottom:none">
+        <div class="rp-head">Suas decisões</div>
+        <div class="dec-txt">Excluídos: <span class="r">218</span><br>Motivo principal: <span class="r">Wrong population</span> · 67</div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- ── S2 FULL-TEXT ── -->
+<div class="screen" id="screen-fulltext">
+  <div class="tb">
+    <div><div class="tb-t">Full-text Review</div><div class="tb-s">Artigo 7 de 89 · Costa et al. 2023</div></div>
+    <div class="tb-r">
+      <span style="font-size:10px;color:rgba(255,255,255,.3)">Modo:</span>
+      <button class="tbtn ac" onclick="cycleHL()"><span id="hl-txt">◯ Nenhum</span></button>
+      <button class="tbtn" onclick="go('conflicts')">RoB-2 →</button>
+      <button class="tbtn">↗ PDF</button>
+    </div>
+  </div>
+  <div class="screen-body">
+    <div class="ft-body">
+      <div class="ft-art">
+        <div class="ft-tbar">
+          <div class="ft-title">Estradiol valerate versus testosterone undecanoate in transgender women: effects on cardiovascular risk markers — a randomized controlled trial</div>
+          <div class="ft-meta"><span>Costa R, Almeida T, Ferreira G</span><span>·</span><span>2023</span><span>·</span><em>J Clin Endocrinol Metab</em><span>·</span><span class="ft-doi">doi:10.1210/clinem/dgad022</span></div>
+        </div>
+        <div class="hl-bar">
+          <span class="hl-lbl">Destacar:</span>
+          <button class="hlbtn hp" onclick="setHL('p',this)">P Pop.</button>
+          <button class="hlbtn hi" onclick="setHL('i',this)">I Interv.</button>
+          <button class="hlbtn hc" onclick="setHL('c',this)">C Comp.</button>
+          <button class="hlbtn ho" onclick="setHL('o',this)">O Desf.</button>
+          <button class="hlbtn ht" onclick="setHL('t',this)">T Tempo</button>
+          <button class="hlbtn hw" onclick="setHL('w',this)">✍ Escrita</button>
+        </div>
+
+        <div class="ft-sh">Abstract</div>
+        <p class="ft-p"><strong>Background:</strong> <span class="hlp">Transgender women</span> receiving gender-affirming hormone therapy face distinct cardiovascular risk profiles depending on the hormonal regimen used.</p>
+        <p class="ft-p"><strong>Objective:</strong> To compare <span class="hlo">LDL cholesterol, triglycerides, blood pressure, and BMI</span> between <span class="hli">estradiol valerate 2mg/day</span> and <span class="hlc">testosterone undecanoate 1000mg/12wk</span> over <span class="hlt">12 months</span>.</p>
+
+        <div class="ft-sh">Methods</div>
+        <p class="ft-p"><strong>Design:</strong> A <span class="hlt">double-blind randomized controlled trial</span> conducted at three tertiary centers in Brazil (January 2021–March 2023).</p>
+        <p class="ft-p"><strong>Participants:</strong> <span class="hlp">124 transgender women aged 18–45</span>, no prior CV disease. Randomized 1:1: <span class="hli">EV 2mg/day orally (n=62)</span> or <span class="hlc">TU 1000mg IM q12wk (n=62)</span>. Allocation concealed via sealed envelopes.</p>
+        <p class="ft-p"><strong>Outcomes:</strong> Primary: <span class="hlo">serum LDL and total cholesterol</span>. Secondary: <span class="hlo">HDL, triglycerides, systolic/diastolic BP, BMI, hsCRP</span> at <span class="hlt">3, 6, and 12 months</span>.</p>
+
+        <div class="ft-sh">Results</div>
+        <p class="ft-p"><span class="hlw">At 12-month follow-up, EV showed superior LDL reduction (−18.4 mg/dL, 95%CI −24.1 to −12.7; p&lt;0.001) versus TU (−4.2 mg/dL; p=0.14). Between-group difference significant (p&lt;0.001).</span></p>
+        <p class="ft-p"><span class="hlo">Triglycerides</span> decreased in EV arm (−22.1 mg/dL vs +8.4 TU; p=0.003). No difference in <span class="hlo">systolic BP</span> (p=0.31). <span class="hlo">BMI</span> stable in both arms.</p>
+        <p class="ft-p"><span class="hlw">No serious adverse events were recorded in either arm over 12 months.</span> Three TU participants developed mild thrombocytopenia resolving without discontinuation.</p>
+
+        <div class="ft-dec">
+          <div class="ft-dec-lbl">Decisão final — Full-text</div>
+          <div class="ft-dec-row">
+            <button class="bft fi" onclick="ftD(this,'i')">✓ Incluir</button>
+            <button class="bft fe" onclick="ftD(this,'e')">✕ Excluir</button>
+            <button class="bft fr" onclick="go('conflicts')">RoB-2 →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ft-chat">
+        <div class="ch-hdr">
+          <div class="ch-icon">✦</div>
+          <div><div class="ch-name">Assistente Dama</div><div class="ch-sub">Costa et al. 2023</div></div>
+        </div>
+        <div class="ch-msgs" id="ch-msgs">
+          <div class="cmsg ai-m"><div class="cav ai">✦</div><div class="cbub"><strong>Artigo carregado.</strong> Marquei os elementos PICOTT no texto. O que deseja analisar?</div></div>
+          <div class="cmsg um"><div class="cav usr">F</div><div class="cbub">Esse estudo reporta MACE ou apenas surrogate markers?</div></div>
+          <div class="cmsg ai-m"><div class="cav ai">✦</div><div class="cbub"><strong>Apenas surrogate markers.</strong> Desfechos são <span class="pu">LDL, triglicerídeos, PA e BMI</span> — sem MACE.<br><br>Follow-up de <span class="am">12 meses é curto</span> para eventos duros; n=124 sem poder para MACE. Para eventos CV duros, busque estudos com ≥3 anos e n&gt;500.</div></div>
+          <div class="cmsg um"><div class="cav usr">F</div><div class="cbub">Risco de viés preliminar?</div></div>
+          <div class="cmsg ai-m"><div class="cav ai">✦</div><div class="cbub">RoB-2 preliminar:<br><br><span class="gn">● Randomização</span> — envelope selado, baixo risco<br><span class="am">● Cegamento</span> — hormônios diferentes → impossível para subjetivos<br><span class="gn">● Desfechos laboratoriais</span> — objetivos, baixo risco<br><span class="am">● Perda 6.5%</span> — risco moderado<br><br><span class="pu">Rec: incluir; completar RoB-2 formal.</span></div></div>
+        </div>
+        <div class="ch-sugs">
+          <div class="sug-hd">Sugestões</div>
+          <button class="csug" onclick="sendSug(this)">Compare com o PICOTT do protocolo</button>
+          <button class="csug" onclick="sendSug(this)">Extraia dados para metanálise</button>
+          <button class="csug" onclick="sendSug(this)">Quais limitações o estudo reporta?</button>
+        </div>
+        <div class="ch-in-row">
+          <textarea class="ch-in" id="ch-in" rows="2" placeholder="Perguntar sobre o artigo…" onkeydown="chKey(event)"></textarea>
+          <button class="ch-send" onclick="sendChat()">↑</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── S3 CONFLICTS ── -->
+<div class="screen" id="screen-conflicts">
+  <div class="tb">
+    <div><div class="tb-t">Conflict Resolution</div><div class="tb-s">5 conflitos · 2 aguardando</div></div>
+    <div class="tb-r">
+      <span style="font-size:11px;color:rgba(255,255,255,.3)">3 de 5</span>
+      <button class="tbtn">← Anterior</button>
+      <button class="tbtn">Próximo →</button>
+    </div>
+  </div>
+  <div class="screen-body">
+    <div class="cf-scr">
+      <div class="cf-area">
+        <div><span class="cf-badge">⚡ CONFLITO</span> <span style="font-size:11px;color:rgba(255,255,255,.3)">Triagem T/A · Blind encerrado</span></div>
+        <div class="cf-art">
+          <div class="cf-title">Quality of life outcomes in transgender women receiving gender-affirming hormone therapy: a 24-month prospective cohort</div>
+          <div class="cf-meta"><span>Rodrigues L, Santos M, Lima F</span><span>·</span><span>2022</span><span>·</span><em>Transgender Health</em><span>·</span><span>Cohort · n=198</span></div>
+          <div class="pmini">
+            <div class="pmtag"><span class="pmk" style="color:#60A5FA">P</span><span style="font-size:10px;color:rgba(255,255,255,.52)">TGW (n=198)</span></div>
+            <div class="pmtag"><span class="pmk" style="color:#60A5FA">I</span><span style="font-size:10px;color:rgba(255,255,255,.52)">Estradiol-based HRT</span></div>
+            <div class="pmtag"><span class="pmk" style="color:#34D399">O</span><span style="font-size:10px;color:rgba(255,255,255,.52)">SF-36, WHOQOL-BREF</span></div>
+            <div class="pmtag"><span class="pmk" style="color:#F472B6">T</span><span style="font-size:10px;color:rgba(255,255,255,.52)">Cohort · 24mo</span></div>
+            <div class="pmtag"><span style="font-size:10px;color:#60A5FA;font-weight:700">87% match</span></div>
+          </div>
+        </div>
+
+        <div class="rev-row">
+          <div class="revc ri">
+            <div class="rvh">
+              <div class="rvav a">F</div>
+              <div><div class="rvname">Fernanda D.</div><div class="rvrole">Reviewer 1</div></div>
+              <span class="rvdi ig">✓ Incluir</span>
+            </div>
+            <p class="rvnote">SF-36 e WHOQOL-BREF cobrem QoL, desfecho explicitamente listado. Cohort 24mo atende critério ≥6mo.</p>
+          </div>
+          <div class="revc re">
+            <div class="rvh">
+              <div class="rvav b">M</div>
+              <div><div class="rvname">Marco V.</div><div class="rvrole">Reviewer 2</div></div>
+              <span class="rvdi ir">✕ Excluir</span>
+            </div>
+            <p class="rvnote">Sem desfechos cardiovasculares. QoL isolado pode ser insuficiente.</p>
+            <span class="rvreason">Wrong outcome</span>
+          </div>
+        </div>
+
+        <div class="ai-note">
+          <div class="an-hdr"><span class="an-tag">IA · Análise</span><span class="an-title">Divergência interpretativa</span></div>
+          <p class="an-text">A divergência reflete <span class="hi">interpretação do protocolo</span>, não ausência de relevância. O protocolo lista <em>"CV outcomes, QoL, safety"</em> como outcomes compostos — QoL é componente explicitamente incluído.</p>
+          <div class="an-rec"><strong>Recomendação:</strong> Incluir. Rodrigues et al. satisfaz todos os critérios: instrumentos validados, n=198, 24 meses.</div>
+        </div>
+
+        <div style="margin-bottom:12px">
+          <div style="font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:8px">Decisão final</div>
+          <div class="arb-row">
+            <button class="barb ai" onclick="arbD(this)">✓ Aceitar Revisor 1 — Incluir</button>
+            <button class="barb ae" onclick="arbD(this)">✕ Aceitar Revisor 2 — Excluir</button>
+            <button class="barb" onclick="arbD(this)">💬 Discutir</button>
+            <button class="barb" onclick="arbD(this)">⚖ Árbitro</button>
+          </div>
+        </div>
+
+        <div class="cf-nav">
+          <button class="bnav">← Anterior</button>
+          <div class="cdots">
+            <div class="cdot done"></div><div class="cdot done"></div>
+            <div class="cdot on"></div><div class="cdot"></div><div class="cdot"></div>
+          </div>
+          <button class="bnav nx">Próximo →</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="rp">
+      <div class="rp-sec">
+        <div class="rp-head">Todos os conflitos</div>
+        <div class="cfl-li"><div class="cld" style="background:#34D399"></div><div class="clt">Hormonal effects on lipid profile — Santos 2021</div></div>
+        <div class="cfl-li"><div class="cld" style="background:#34D399"></div><div class="clt">Estradiol and coagulation risk — Chen 2022</div></div>
+        <div class="cfl-li on"><div class="cld" style="background:#FBBF24;box-shadow:0 0 5px rgba(251,191,60,.5)"></div><div class="clt">QoL outcomes in TGW on GAHT — Rodrigues 2022</div></div>
+        <div class="cfl-li"><div class="cld" style="background:#FBBF24;box-shadow:0 0 5px rgba(251,191,60,.5)"></div><div class="clt">Safety of long-term HRT — Kim 2023</div></div>
+        <div class="cfl-li"><div class="cld" style="background:rgba(255,255,255,.18)"></div><div class="clt">Thromboembolism risk in TGW — Patel 2022</div></div>
+      </div>
+      <div class="rp-sec">
+        <div class="rp-head">Concordância</div>
+        <div style="font-size:24px;font-weight:700;color:#34D399;margin-bottom:3px">0.81</div>
+        <div style="font-size:10px;color:rgba(255,255,255,.3);margin-bottom:9px">Excelente (&gt;0.80)</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.5);line-height:1.7">Taxa conflito: <strong style="color:#FBBF24">5.6%</strong><br>Consenso direto: <strong style="color:#34D399">94.4%</strong></div>
+      </div>
+      <div class="rp-sec" style="border-bottom:none">
+        <div class="rp-head">Stats</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.5);line-height:1.9">Resolvidos: <strong style="color:#34D399">2</strong><br>Pendentes: <strong style="color:#FBBF24">2</strong><br>Árbitro: <strong style="color:rgba(255,255,255,.5)">1</strong></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- ── S4 TEAM/PROTOCOL ── -->
+<div class="screen active" id="screen-team">
+  <div class="tb">
+    <div><div class="tb-t">Protocol &amp; Team</div><div class="tb-s">PROSPERO CRD42026000124 · tE2 vs ADT</div></div>
+    <div class="tb-r">
+      <button class="tbtn">✏ Editar</button>
+      <button class="tbtn ac" onclick="go('teamchat')">💬 Chat →</button>
+    </div>
+  </div>
+  <div class="screen-body">
+    <div class="team-split">
+      <div class="tl">
+        <div class="sectitle">PICOTT do Protocolo</div>
+        <div class="pfi">
+          <div class="pfk" style="color:#60A5FA;background:rgba(96,165,250,.12)">P</div>
+          <div style="flex:1"><div class="pflbl">Population</div><div class="pfv">Transgender women receiving gender-affirming hormone therapy, aged ≥18 years</div></div>
+          <button class="pfedit">✏</button>
+        </div>
+        <div class="pfi">
+          <div class="pfk" style="color:#60A5FA;background:rgba(167,139,250,.12)">I</div>
+          <div style="flex:1"><div class="pflbl">Intervention</div><div class="pfv">Estradiol-based regimens (any form, any dose)</div></div>
+          <button class="pfedit">✏</button>
+        </div>
+        <div class="pfi">
+          <div class="pfk" style="color:#FBBF24;background:rgba(251,191,36,.12)">C</div>
+          <div style="flex:1"><div class="pflbl">Comparator</div><div class="pfv">Testosterone-based regimens OR no HRT / placebo</div></div>
+          <button class="pfedit">✏</button>
+        </div>
+        <div class="pfi">
+          <div class="pfk" style="color:#34D399;background:rgba(52,211,153,.12)">O</div>
+          <div style="flex:1"><div class="pflbl">Outcomes</div><div class="pfv">CV outcomes (lipids, BP, MACE), quality of life (SF-36, WHOQOL), safety</div></div>
+          <button class="pfedit">✏</button>
+        </div>
+        <div class="pfi">
+          <div class="pfk" style="color:#F472B6;background:rgba(244,114,182,.12)">T</div>
+          <div style="flex:1"><div class="pflbl">Time / Study Type</div><div class="pfv">Follow-up ≥ 6 months · RCT or prospective cohort</div></div>
+          <button class="pfedit">✏</button>
+        </div>
+        <div class="sectitle" style="margin-top:16px">Metadados</div>
+        <div class="mcells">
+          <div class="mcell"><div class="mclbl">PROSPERO</div><div class="mcv" style="color:#60A5FA">CRD42026000124</div></div>
+          <div class="mcell"><div class="mclbl">OSF</div><div class="mcv" style="color:rgba(255,255,255,.3)">a registrar</div></div>
+          <div class="mcell"><div class="mclbl">Busca</div><div class="mcv">15 mai 2026</div></div>
+          <div class="mcell"><div class="mclbl">Prazo</div><div class="mcv" style="color:#FBBF24">30 jun 2026</div></div>
+          <div class="mcell"><div class="mclbl">Bases</div><div class="mcv">6 databases</div></div>
+          <div class="mcell"><div class="mclbl">Status</div><div class="mcv" style="color:#34D399">● Screening</div></div>
+        </div>
+      </div>
+      <div class="tr">
+        <div class="sectitle">Equipe</div>
+        <div class="tmcard">
+          <div class="tmhdr">
+            <div class="tmav a">F</div>
+            <div><div class="tmname">Fernanda Damas</div><div class="tmrole">Revisor 1 · PI</div></div>
+            <div class="tmstat on">● ativo</div>
+          </div>
+          <div class="tmprl"><span>Triagem T/A</span><span style="color:rgba(255,255,255,.65);font-weight:600">312 / 847</span></div>
+          <div class="tmbar"><div class="tmfill" style="width:36.8%"></div></div>
+          <div class="tmsts">
+            <div><div class="tmsv" style="color:#34D399">89</div><div class="tmsl">incluídos</div></div>
+            <div><div class="tmsv" style="color:#F87171">218</div><div class="tmsl">excluídos</div></div>
+            <div><div class="tmsv" style="color:#FBBF24">5</div><div class="tmsl">talvez</div></div>
+          </div>
+        </div>
+        <div class="tmcard">
+          <div class="tmhdr">
+            <div class="tmav b">M</div>
+            <div><div class="tmname">Marco Vieira</div><div class="tmrole">Revisor 2</div></div>
+            <div class="tmstat on">● ativo</div>
+          </div>
+          <div class="tmprl"><span>Triagem T/A</span><span style="color:rgba(255,255,255,.65);font-weight:600">289 / 847</span></div>
+          <div class="tmbar"><div class="tmfill" style="width:34.1%"></div></div>
+          <div class="tmsts">
+            <div><div class="tmsv" style="color:#34D399">76</div><div class="tmsl">incluídos</div></div>
+            <div><div class="tmsv" style="color:#F87171">201</div><div class="tmsl">excluídos</div></div>
+            <div><div class="tmsv" style="color:#FBBF24">12</div><div class="tmsl">talvez</div></div>
+          </div>
+        </div>
+        <div class="tmcard" style="opacity:.65">
+          <div class="tmhdr">
+            <div class="tmav c">A</div>
+            <div><div class="tmname">Ana Cavalcanti</div><div class="tmrole">Árbitro · orientadora</div></div>
+            <div class="tmstat wt">aguardando</div>
+          </div>
+          <div style="font-size:11px;color:rgba(255,255,255,.42);line-height:1.6">Acionada em conflitos não resolvidos. 1 aguarda árbitro.</div>
+        </div>
+        <button class="binv">+ Convidar membro</button>
+
+        <div class="actfeed">
+          <div class="sectitle" style="margin-top:16px">Atividade recente</div>
+          <div class="actitem"><div class="adot" style="background:#34D399"></div><div><div class="atxt"><span class="awho">Fernanda</span> incluiu 12 artigos na triagem</div><div class="atime">há 2h</div></div></div>
+          <div class="actitem"><div class="adot" style="background:#34D399"></div><div><div class="atxt"><span class="awho">Marco</span> completou artigos 270–289</div><div class="atime">há 3h</div></div></div>
+          <div class="actitem"><div class="adot" style="background:#FBBF24"></div><div><div class="atxt">Conflito resolvido: <em>Santos 2021</em> → Incluído</div><div class="atime">ontem 19:42</div></div></div>
+          <div class="actitem"><div class="adot" style="background:#2563EB"></div><div><div class="atxt"><span class="awho">Fernanda</span> atualizou critérios de exclusão</div><div class="atime">ontem 15:10</div></div></div>
+          <div class="actitem"><div class="adot" style="background:#34D399"></div><div><div class="atxt">Import: <strong style="color:rgba(255,255,255,.75)">847 referências</strong> de 6 bases</div><div class="atime">28 mai 2026</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── S5 TEAM CHAT ── -->
+<div class="screen" id="screen-teamchat">
+  <div class="tb">
+    <div><div class="tb-t">Chat da Equipe</div><div class="tb-s">tE2 vs ADT — 3 participantes + Dama ✦</div></div>
+    <div class="tb-r">
+      <button class="tbtn" onclick="go('team')">← Equipe</button>
+    </div>
+  </div>
+  <div class="screen-body">
+    <div class="tc-body">
+
+      <!-- Channel list -->
+      <div class="tc-left">
+        <div class="tc-l-hdr">tE2 vs ADT</div>
+        <div class="tc-grp">
+          <div class="tc-glbl">Canais</div>
+          <div class="tc-ch ac"><span class="tc-ch-sig">#</span><span class="tc-ch-lbl">geral</span></div>
+          <div class="tc-ch"><span class="tc-ch-sig">#</span><span class="tc-ch-lbl">full-text</span></div>
+          <div class="tc-ch"><span class="tc-ch-sig">#</span><span class="tc-ch-lbl">conflitos</span><span class="tc-ch-bdg">2</span></div>
+          <div class="tc-ch"><span class="tc-ch-sig">#</span><span class="tc-ch-lbl">extração</span></div>
+        </div>
+        <div class="tc-grp">
+          <div class="tc-glbl">Mensagens diretas</div>
+          <div class="tc-ch"><span class="tc-ch-sig" style="font-size:7px;color:#34D399">●</span><span class="tc-ch-lbl">Marco V.</span></div>
+          <div class="tc-ch"><span class="tc-ch-sig" style="font-size:7px;color:rgba(255,255,255,.2)">●</span><span class="tc-ch-lbl">Ana C.</span></div>
+        </div>
+
+        <div class="tc-notif-sec">
+          <button class="tc-notif-btn" onclick="reqNotif()">
+            🔔 Notificações
+          </button>
+          <div class="tc-notif-status" id="notif-status">Toque para ativar alertas no navegador</div>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div class="tc-main">
+        <div class="tc-hdr">
+          <span class="tc-hdr-ch"># geral</span>
+          <span class="tc-hdr-sub">equipe tE2 · 3 membros</span>
+          <div style="margin-left:auto;display:flex;gap:5px">
+            <button class="tbtn" onclick="showEmailModal()">📧 Email equipe</button>
+          </div>
+        </div>
+
+        <div class="tc-msgs">
+
+          <!-- AI Goal card -->
+          <div class="tcmsg">
+            <div class="tcav ai">✦</div>
+            <div class="tc-mbody">
+              <div class="tc-mmeta"><span class="tc-mname ai">Dama ✦</span><span class="tc-mtime">28 mai · 10:02</span></div>
+              <div class="tc-card goal">
+                <div class="tc-card-hdr">
+                  <span class="tc-card-icon">🎯</span>
+                  <span class="tc-card-title goal">NOVA META — Semana 1 de Junho</span>
+                </div>
+                <div class="tc-card-body">
+                  <div class="tc-row"><span class="tc-k">Objetivo</span><span class="tc-v">Triagem T/A artigos 313 → 450</span></div>
+                  <div class="tc-row"><span class="tc-k">Prazo</span><span class="tc-v wn">07 jun 2026 · 10 dias</span></div>
+                  <div class="tc-row"><span class="tc-k">Total</span><span class="tc-v">138 artigos a triar</span></div>
+                  <div style="margin-top:8px">
+                    <div class="tc-prow"><span class="tc-pname">Fernanda</span><div class="tc-pbar"><div class="tc-pfill" style="width:43%"></div></div><span class="tc-pnum">59 / 138</span></div>
+                    <div class="tc-prow"><span class="tc-pname">Marco</span><div class="tc-pbar"><div class="tc-pfill" style="width:36%"></div></div><span class="tc-pnum">50 / 138</span></div>
+                  </div>
+                </div>
+                <div class="tc-card-actions">
+                  <button class="tca-btn p">✓ Aceitar meta</button>
+                  <button class="tca-btn s">Ajustar prazo</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Alert card -->
+          <div class="tcmsg">
+            <div class="tcav ai">✦</div>
+            <div class="tc-mbody">
+              <div class="tc-mmeta"><span class="tc-mname ai">Dama ✦</span><span class="tc-mtime">hoje · 09:15</span></div>
+              <div class="tc-card alert">
+                <div class="tc-card-hdr">
+                  <span class="tc-card-icon">⚡</span>
+                  <span class="tc-card-title alert">ALERTA DE PRAZO</span>
+                </div>
+                <div class="tc-card-body">
+                  <div class="tc-row"><span class="tc-k">Entrega manuscrito</span><span class="tc-v wn">30 jun 2026 · 33 dias</span></div>
+                  <div class="tc-row"><span class="tc-k">Progresso screening</span><span class="tc-v">36.8% (312/847)</span></div>
+                  <div class="tc-row"><span class="tc-k">Projeção ao ritmo atual</span><span class="tc-v wn">⚠ prazo em risco</span></div>
+                </div>
+                <div class="tc-card-actions">
+                  <button class="tca-btn n" onclick="reqNotif()">🔔 Notificar browser</button>
+                  <button class="tca-btn em" onclick="showEmailModal()">📧 Email equipe</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Marco message -->
+          <div class="tcmsg">
+            <div class="tcav ma">M</div>
+            <div class="tc-mbody">
+              <div class="tc-mmeta"><span class="tc-mname">Marco V.</span><span class="tc-mtime">hoje · 09:32</span></div>
+              <div class="tc-mtext">Ok, vou priorizar artigos de 2020+ hoje para acelerar o screening</div>
+            </div>
+          </div>
+
+          <!-- Fernanda message -->
+          <div class="tcmsg">
+            <div class="tcav fa">F</div>
+            <div class="tc-mbody">
+              <div class="tc-mmeta"><span class="tc-mname">Fernanda D.</span><span class="tc-mtime">hoje · 10:45</span></div>
+              <div class="tc-mtext">Combinado. Vou resolver os 2 conflitos pendentes antes de continuar o screening</div>
+            </div>
+          </div>
+
+          <!-- AI Update card -->
+          <div class="tcmsg">
+            <div class="tcav ai">✦</div>
+            <div class="tc-mbody">
+              <div class="tc-mmeta"><span class="tc-mname ai">Dama ✦</span><span class="tc-mtime">hoje · 11:00</span></div>
+              <div class="tc-card update">
+                <div class="tc-card-hdr">
+                  <span class="tc-card-icon">📊</span>
+                  <span class="tc-card-title update">UPDATE SEMANAL</span>
+                </div>
+                <div class="tc-card-body">
+                  <div class="tc-row"><span class="tc-k">Kappa atual</span><span class="tc-v ok">κ = 0.81  ↑ +0.03</span></div>
+                  <div class="tc-row"><span class="tc-k">Taxa de conflito</span><span class="tc-v ok">5.6%  (meta: &lt;8%) ✓</span></div>
+                  <div class="tc-row"><span class="tc-k">Incluídos até agora</span><span class="tc-v">89 artigos</span></div>
+                  <div class="tc-row"><span class="tc-k">Ritmo semanal médio</span><span class="tc-v wn">48 artigos/semana</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="tc-in-row">
+          <textarea class="tc-input" id="tc-in" rows="1" placeholder="Mensagem para #geral…" onkeydown="tcKey(event)"></textarea>
+          <button class="tc-send" onclick="tcSend()">↑</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── S6 PRISMA 2020 ── -->
+<div class="screen" id="screen-prisma">
+  <div class="tb">
+    <div><div class="tb-t">PRISMA 2020 Flow</div><div class="tb-s">Fluxo de seleção · tE2 vs ADT · 847 → 89</div></div>
+    <div class="tb-r">
+      <button class="tbtn">↗ SVG</button>
+      <button class="tbtn">{ } LaTeX</button>
+      <button class="tbtn ac">✓ Checklist</button>
+    </div>
+  </div>
+  <div class="screen-body">
+    <div style="flex:1;overflow-y:auto;padding:24px 28px">
+      <div class="prisma-flow">
+
+        <!-- IDENTIFICAÇÃO -->
+        <div class="pr-phase-lbl">Identificação</div>
+        <div class="pr-flex">
+          <div class="pr-main">
+            <div class="pr-box-lbl">Registros identificados em bases de dados</div>
+            <div class="pr-n">847</div>
+            <div class="pr-det">PubMed (312) · Embase (201) · LILACS (89)<br>Cochrane (156) · Web of Science (67) · Scopus (22)</div>
+          </div>
+          <div class="pr-conn"><div class="pr-conn-line"></div><div class="pr-conn-arr">▶</div></div>
+          <div class="pr-exc">
+            <div class="pr-box-lbl">Removidos antes da triagem</div>
+            <div class="pr-n pr-red">43</div>
+            <div class="pr-det">Duplicatas auto-detectadas (Rayyan)<br><span style="font-size:10px;color:rgba(255,255,255,.28)">804 prosseguem para triagem</span></div>
+          </div>
+        </div>
+        <div class="pr-dn"><div class="pr-dn-line"></div><div class="pr-dn-arr">▼</div></div>
+
+        <!-- TRIAGEM -->
+        <div class="pr-phase-lbl">Triagem</div>
+        <div class="pr-flex">
+          <div class="pr-main pr-main-active">
+            <div class="pr-box-lbl">Título / Resumo triados</div>
+            <div class="pr-n">804</div>
+            <div class="pr-det">
+              <div style="display:flex;justify-content:space-between;margin-bottom:3px"><span>Concluído</span><span style="color:rgba(255,255,255,.75);font-weight:600">312 / 804</span></div>
+              <div class="pr-bar"><div class="pr-bar-fill" style="width:38.8%"></div></div>
+              <span style="display:inline-flex;align-items:center"><span class="pr-dot"></span><span style="color:#60A5FA;font-size:10px;font-weight:600">Em andamento · 38.8%</span></span>
+            </div>
+          </div>
+          <div class="pr-conn"><div class="pr-conn-line"></div><div class="pr-conn-arr">▶</div></div>
+          <div class="pr-exc">
+            <div class="pr-box-lbl">Excluídos na triagem T/A</div>
+            <div class="pr-n pr-red">218</div>
+            <div class="pr-det">Wrong population: 67<br>Wrong intervention: 45<br>Wrong outcome: 38<br>Wrong design: 31<br>Wrong time: 22 · Not original: 15</div>
+          </div>
+        </div>
+        <div class="pr-dn"><div class="pr-dn-line"></div><div class="pr-dn-arr">▼</div></div>
+
+        <!-- ELEGIBILIDADE -->
+        <div class="pr-phase-lbl">Elegibilidade</div>
+        <div class="pr-flex">
+          <div class="pr-main">
+            <div class="pr-box-lbl">Textos completos avaliados</div>
+            <div class="pr-n">89</div>
+            <div class="pr-det"><span style="font-size:10px;color:rgba(255,255,255,.32)">Aguardando conclusão da triagem</span></div>
+          </div>
+          <div class="pr-conn"><div class="pr-conn-line" style="opacity:.25"></div><div class="pr-conn-arr" style="opacity:.25">▶</div></div>
+          <div class="pr-exc" style="opacity:.4">
+            <div class="pr-box-lbl">Excluídos após full-text</div>
+            <div class="pr-n" style="color:rgba(255,255,255,.25)">—</div>
+            <div class="pr-det">A preencher durante a fase Full-text</div>
+          </div>
+        </div>
+        <div class="pr-dn"><div class="pr-dn-line" style="opacity:.25"></div><div class="pr-dn-arr" style="opacity:.25">▼</div></div>
+
+        <!-- INCLUÍDOS -->
+        <div class="pr-phase-lbl">Incluídos</div>
+        <div class="pr-box-final">
+          <div class="pr-box-lbl">Estudos incluídos na síntese</div>
+          <div class="pr-n pr-green">89</div>
+          <div class="pr-det" style="display:flex;gap:18px;margin-top:5px">
+            <div><div style="font-size:12px;font-weight:700;color:rgba(255,255,255,.78)">89</div><div style="font-size:9px;color:rgba(255,255,255,.3)">síntese qualitativa</div></div>
+            <div><div style="font-size:12px;font-weight:700;color:rgba(255,255,255,.3)">—</div><div style="font-size:9px;color:rgba(255,255,255,.3)">metanálise (a definir)</div></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <aside class="rp">
+      <div class="rp-sec">
+        <div class="rp-head">PRISMA Checklist</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.45);line-height:1.7">
+          <div style="display:flex;gap:7px;margin-bottom:5px"><span style="color:#34D399;flex-shrink:0">✓</span><span>Protocolo registrado (PROSPERO)</span></div>
+          <div style="display:flex;gap:7px;margin-bottom:5px"><span style="color:#34D399;flex-shrink:0">✓</span><span>Estratégia de busca completa</span></div>
+          <div style="display:flex;gap:7px;margin-bottom:5px"><span style="color:#34D399;flex-shrink:0">✓</span><span>Critérios PICOTT definidos</span></div>
+          <div style="display:flex;gap:7px;margin-bottom:5px"><span style="color:#2563EB;flex-shrink:0">◐</span><span style="color:rgba(255,255,255,.55)">Triagem dupla-cega (em andamento)</span></div>
+          <div style="display:flex;gap:7px;margin-bottom:5px"><span style="color:rgba(255,255,255,.2);flex-shrink:0">○</span><span style="color:rgba(255,255,255,.3)">Extração de dados</span></div>
+          <div style="display:flex;gap:7px;margin-bottom:5px"><span style="color:rgba(255,255,255,.2);flex-shrink:0">○</span><span style="color:rgba(255,255,255,.3)">Avaliação de risco de viés</span></div>
+          <div style="display:flex;gap:7px;margin-bottom:5px"><span style="color:rgba(255,255,255,.2);flex-shrink:0">○</span><span style="color:rgba(255,255,255,.3)">Síntese dos resultados</span></div>
+          <div style="display:flex;gap:7px;margin-bottom:5px"><span style="color:rgba(255,255,255,.2);flex-shrink:0">○</span><span style="color:rgba(255,255,255,.3)">Metanálise (se aplicável)</span></div>
+          <div style="display:flex;gap:7px;margin-bottom:5px"><span style="color:rgba(255,255,255,.2);flex-shrink:0">○</span><span style="color:rgba(255,255,255,.3)">GRADE of evidence</span></div>
+        </div>
+        <div style="margin-top:9px;padding:7px 10px;background:rgba(37,99,235,.08);border-radius:4px;font-size:10px;color:rgba(255,255,255,.45);line-height:1.6">
+          <span style="color:#60A5FA;font-weight:600">3 / 9</span> itens concluídos
+        </div>
+      </div>
+      <div class="rp-sec">
+        <div class="rp-head">Totais</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+          <div class="sim-card" style="text-align:center"><div style="font-size:10px;color:rgba(255,255,255,.3);margin-bottom:2px">Identificados</div><div style="font-size:20px;font-weight:700;color:rgba(255,255,255,.82)">847</div></div>
+          <div class="sim-card" style="text-align:center"><div style="font-size:10px;color:rgba(255,255,255,.3);margin-bottom:2px">Excluídos</div><div style="font-size:20px;font-weight:700;color:#F87171">218</div></div>
+          <div class="sim-card" style="text-align:center"><div style="font-size:10px;color:rgba(255,255,255,.3);margin-bottom:2px">Full-text</div><div style="font-size:20px;font-weight:700;color:rgba(255,255,255,.82)">89</div></div>
+          <div class="sim-card" style="text-align:center"><div style="font-size:10px;color:rgba(255,255,255,.3);margin-bottom:2px">Incluídos</div><div style="font-size:20px;font-weight:700;color:#34D399">89</div></div>
+        </div>
+      </div>
+      <div class="rp-sec" style="border-bottom:none">
+        <div class="rp-head">Referência</div>
+        <div style="font-size:10px;color:rgba(255,255,255,.3);line-height:1.65">Page MJ et al. <em style="color:rgba(255,255,255,.48)">BMJ</em> 2021;372:n71<br><br><span style="color:rgba(255,255,255,.22)">Diagrama gerado pelo Dama · atualizado em tempo real conforme triagem avança.</span></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- ── S7 DISSEMINAÇÃO ── -->
+<div class="screen" id="screen-disseminar">
+  <div class="tb">
+    <div><div class="tb-t">Radar de Disseminação</div><div class="tb-s">Congressos · Periódicos · sugestões IA · tE2 vs ADT</div></div>
+    <div class="tb-r">
+      <button class="tbtn">🔔 Alertas de prazo</button>
+      <button class="tbtn ac">✦ Atualizar IA</button>
+    </div>
+  </div>
+  <div class="screen-body">
+    <div class="diss-body">
+
+      <div class="ai-sug-box">
+        <div class="ai-sug-lbl">✦ Análise IA — Estratégia de disseminação</div>
+        <div class="ai-sug-txt">Seu estudo tem alto potencial de impacto para a endocrinologia e medicina de gênero. Recomendo submissão primária ao <strong style="color:rgba(255,255,255,.8)">J Clin Endocrinol Metab</strong> (IF 5.8, onde Costa et al. 2023 foi publicado — favorável para tema). Para apresentação oral, priorize <strong style="color:rgba(255,255,255,.8)">SBEM 2026</strong> (CFM aceito, prazo em agosto). Considere graphical abstract desde já para maximizar visibilidade.</div>
+      </div>
+
+      <div class="sectitle">Congressos — Próximos prazos</div>
+      <div class="diss-grid">
+        <div class="cong-card urg">
+          <div class="cong-name">ENDO 2026 — Endocrine Society</div>
+          <div class="cong-org">Endocrine Society · San Francisco, CA</div>
+          <div class="cong-tags">
+            <span class="ctag cfm">CFM aceito</span>
+            <span class="ctag">Endocrinologia</span>
+            <span class="ctag">Internacional</span>
+          </div>
+          <div class="cong-dl">
+            <span class="cong-dl-lbl">Submissão abstract</span>
+            <span class="cong-dl-date urg">15 jun 2026 · 17 dias</span>
+          </div>
+        </div>
+        <div class="cong-card med">
+          <div class="cong-name">SBEM 2026 — Congresso Brasileiro</div>
+          <div class="cong-org">SBEM · Fortaleza, CE</div>
+          <div class="cong-tags">
+            <span class="ctag cfm">CFM aceito</span>
+            <span class="ctag">Nacional</span>
+            <span class="ctag">Medicina de Gênero</span>
+          </div>
+          <div class="cong-dl">
+            <span class="cong-dl-lbl">Submissão abstract</span>
+            <span class="cong-dl-date med">10 ago 2026 · 73 dias</span>
+          </div>
+        </div>
+        <div class="cong-card ok">
+          <div class="cong-name">WPATH 2026 — Symposium</div>
+          <div class="cong-org">WPATH · Amsterdam, NL</div>
+          <div class="cong-tags">
+            <span class="ctag cfm">CFM aceito</span>
+            <span class="ctag">Saúde Trans</span>
+            <span class="ctag">Internacional</span>
+          </div>
+          <div class="cong-dl">
+            <span class="cong-dl-lbl">Submissão abstract</span>
+            <span class="cong-dl-date ok">15 set 2026 · 109 dias</span>
+          </div>
+        </div>
+        <div class="cong-card ok">
+          <div class="cong-name">ESC Congress 2026</div>
+          <div class="cong-org">European Society of Cardiology · Londres</div>
+          <div class="cong-tags">
+            <span class="ctag cfm">CFM aceito</span>
+            <span class="ctag">Cardiologia</span>
+            <span class="ctag">Internacional</span>
+          </div>
+          <div class="cong-dl">
+            <span class="cong-dl-lbl">Submissão abstract</span>
+            <span class="cong-dl-date ok">01 out 2026 · 125 dias</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sectitle" style="margin-top:8px">Periódicos sugeridos pela IA</div>
+      <div class="jnl-card">
+        <div class="jnl-rank">Q1</div>
+        <div class="jnl-body">
+          <div class="jnl-name">Journal of Clinical Endocrinology &amp; Metabolism</div>
+          <div class="jnl-meta">
+            <span class="jnl-if">IF 5.8</span>
+            <span class="jnl-qualis">Qualis A1</span>
+            <span>Oxford Academic · Open Access opcional</span>
+          </div>
+        </div>
+        <div class="jnl-match">97%</div>
+      </div>
+      <div class="jnl-card">
+        <div class="jnl-rank">Q1</div>
+        <div class="jnl-body">
+          <div class="jnl-name">Transgender Health</div>
+          <div class="jnl-meta">
+            <span class="jnl-if">IF 4.1</span>
+            <span class="jnl-qualis">Qualis A2</span>
+            <span>Mary Ann Liebert · temática prioritária</span>
+          </div>
+        </div>
+        <div class="jnl-match">94%</div>
+      </div>
+      <div class="jnl-card">
+        <div class="jnl-rank">Q1</div>
+        <div class="jnl-body">
+          <div class="jnl-name">European Journal of Endocrinology</div>
+          <div class="jnl-meta">
+            <span class="jnl-if">IF 6.2</span>
+            <span class="jnl-qualis">Qualis A1</span>
+            <span>Oxford Academic · alta receptividade HRT studies</span>
+          </div>
+        </div>
+        <div class="jnl-match">88%</div>
+      </div>
+      <div class="jnl-card">
+        <div class="jnl-rank">Q2</div>
+        <div class="jnl-body">
+          <div class="jnl-name">Archives of Endocrinology and Metabolism</div>
+          <div class="jnl-meta">
+            <span class="jnl-if">IF 2.9</span>
+            <span class="jnl-qualis">Qualis A3</span>
+            <span>SBEM · periódico nacional · forte para carreira CFM</span>
+          </div>
+        </div>
+        <div class="jnl-match">82%</div>
+      </div>
+
+      <div class="sectitle" style="margin-top:12px">Materiais científicos · Em breve</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:20px">
+        <div style="padding:14px;border-radius:5px;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.08);text-align:center">
+          <div style="font-size:20px;margin-bottom:6px">🖼</div>
+          <div style="font-size:12px;font-weight:600;color:rgba(255,255,255,.55);margin-bottom:3px">Graphical Abstract</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.28);line-height:1.5">Imagem 1:1 gerada por IA a partir do PICOTT e resultados</div>
+        </div>
+        <div style="padding:14px;border-radius:5px;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.08);text-align:center">
+          <div style="font-size:20px;margin-bottom:6px">📄</div>
+          <div style="font-size:12px;font-weight:600;color:rgba(255,255,255,.55);margin-bottom:3px">Poster Científico</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.28);line-height:1.5">Template A0 com forest plot e PRISMA integrados</div>
+        </div>
+        <div style="padding:14px;border-radius:5px;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.08);text-align:center">
+          <div style="font-size:20px;margin-bottom:6px">∑</div>
+          <div style="font-size:12px;font-weight:600;color:rgba(255,255,255,.55);margin-bottom:3px">Export LaTeX</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.28);line-height:1.5">Tabelas, PRISMA e forest plot prontos para Overleaf</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── S8 ANALYSIS ── -->
+<div class="screen" id="screen-anlys">
+  <div class="tb">
+    <div>
+      <div class="tb-t">Análise Estatística</div>
+      <div class="tb-s">89 estudos incluídos · sugestão IA ativa · tE2 vs ADT</div>
+    </div>
+    <div class="tb-r">
+      <button class="tbtn">Export R script</button>
+      <button class="tbtn">Export LaTeX</button>
+      <button class="tbtn ac">✦ IA atualizar</button>
+    </div>
+  </div>
+  <div class="screen-body">
+    <div class="anlys-body">
+
+      <!-- MAIN -->
+      <div class="anlys-main">
+
+        <!-- AI suggestion -->
+        <div class="ai-sug-box" style="margin-bottom:16px">
+          <div class="ai-sug-lbl">✦ Dama IA — Recomendação de método (atualizada)</div>
+          <div class="ai-sug-txt">Com <strong style="color:rgba(255,255,255,.8)">89 estudos e heterogeneidade esperada</strong> (campo multi-intervencional, diferentes durações e populações trans), recomendo <strong style="color:rgba(255,255,255,.8)">efeitos aleatórios com método HAKN</strong> — mais conservador que DerSimonian-Laird, especialmente indicado quando <em style="color:#60A5FA">k &lt; 20</em> em subgrupos. Inclua análise de subgrupo por tipo de estrogênio e duração. Avalie heterogeneidade com I², Q de Cochran e τ² antes de decidir síntese quantitativa.</div>
+        </div>
+
+        <!-- Method cards -->
+        <div class="sectitle">Métodos recomendados</div>
+
+        <div class="meth-card sel" onclick="selMeth(this)">
+          <div class="meth-tag rec">✓ Recomendado pela IA</div>
+          <div class="meth-name">Efeitos Aleatórios — HAKN</div>
+          <div class="meth-desc">Hartung-Knapp-Sidik-Jonkman: intervalos de confiança mais robustos que DerSimonian-Laird quando há heterogeneidade substancial. Especialmente indicado com número pequeno de estudos por subgrupo.</div>
+          <div class="meth-meta">
+            <span class="mpill hi">meta package (R)</span>
+            <span class="mpill hi">method="REML"</span>
+            <span class="mpill hi">hakn=TRUE</span>
+            <span class="mpill">Borenstein 2009</span>
+          </div>
+        </div>
+
+        <div class="meth-card" onclick="selMeth(this)">
+          <div class="meth-tag cons">Conservador</div>
+          <div class="meth-name">Efeitos Aleatórios — DerSimonian-Laird</div>
+          <div class="meth-desc">Método clássico para efeitos aleatórios. Usa estimativa do momento para τ². Mais liberal que HAKN quando k é pequeno — pode sub-estimar IC em cenários com poucos estudos.</div>
+          <div class="meth-meta">
+            <span class="mpill hi">meta package (R)</span>
+            <span class="mpill hi">method="DL"</span>
+            <span class="mpill">DerSimonian &amp; Laird 1986</span>
+          </div>
+        </div>
+
+        <div class="meth-card" onclick="selMeth(this)">
+          <div class="meth-tag sub">Análise complementar</div>
+          <div class="meth-name">Análise de Subgrupos</div>
+          <div class="meth-desc">Avaliar se o efeito difere por: tipo de estrogênio (valerato vs cipionato vs transdérmico), duração (&lt;6 meses / 6–12 meses / &gt;12 meses) e desfecho cardiovascular primário (LDL, HDL, triglicerídeos, PA).</div>
+          <div class="meth-meta">
+            <span class="mpill hi">subgroup.analysis()</span>
+            <span class="mpill">update.meta()</span>
+            <span class="mpill">Higgins 2011</span>
+          </div>
+        </div>
+
+        <div class="meth-card" onclick="selMeth(this)">
+          <div class="meth-tag het">Heterogeneidade</div>
+          <div class="meth-name">Avaliação de Heterogeneidade</div>
+          <div class="meth-desc">I² &gt;75% = heterogeneidade substancial → avaliar causas antes da síntese quantitativa. Combine com Q de Cochran (significância) e τ² (magnitude absoluta da variância entre estudos). Meta-regressão para variáveis contínuas.</div>
+          <div class="meth-meta">
+            <span class="mpill hi">I², Q, τ²</span>
+            <span class="mpill hi">metareg()</span>
+            <span class="mpill">Cochrane Handbook §10</span>
+          </div>
+        </div>
+
+        <!-- Heterogeneity stats -->
+        <div class="sectitle" style="margin-top:18px">Heterogeneidade estimada</div>
+        <div class="het-grid">
+          <div class="het-cell warn">
+            <div class="het-val">62%</div>
+            <div class="het-lbl">I² estimado</div>
+          </div>
+          <div class="het-cell warn">
+            <div class="het-val">p=.03</div>
+            <div class="het-lbl">Q de Cochran</div>
+          </div>
+          <div class="het-cell ok">
+            <div class="het-val">0.18</div>
+            <div class="het-lbl">τ² (REML)</div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:rgba(255,255,255,.38);line-height:1.6;padding:8px 11px;background:rgba(251,191,36,.05);border-left:2px solid rgba(251,191,36,.3);border-radius:0 4px 4px 0;margin-bottom:18px">
+          <strong style="color:#FBBF24">Heterogeneidade moderada-alta (I²=62%)</strong> — efeitos aleatórios obrigatório. Investigue variáveis modificadoras de efeito antes de pooling. Análise de sensibilidade por leave-one-out recomendada.
+        </div>
+
+        <!-- Forest plot mock -->
+        <div class="sectitle">Forest plot — LDL Colesterol (DM: SMD)</div>
+        <div class="fp-wrap">
+          <div class="fp-title">Estradiol vs Testosterona · Desfecho: LDL-c · Efeitos aleatórios HAKN</div>
+
+          <!-- header -->
+          <div class="fp-row" style="height:20px;margin-bottom:4px">
+            <div class="fp-lbl hd">Estudo (Autor, ano)</div>
+            <div class="fp-plot" style="position:relative">
+              <div style="position:absolute;left:0;right:0;top:50%;display:flex;justify-content:space-between;transform:translateY(-50%);font-size:9px;color:rgba(255,255,255,.2)"><span>−2</span><span>−1</span><span style="color:rgba(255,255,255,.15)">0</span><span>+1</span><span>+2</span></div>
+            </div>
+            <div class="fp-val" style="font-size:9px;color:rgba(255,255,255,.2)">SMD [95% IC]</div>
+          </div>
+
+          <!-- rows -->
+          <div class="fp-row"><div class="fp-lbl">Costa et al., 2023</div><div class="fp-plot"><div class="fp-null"></div><div class="fp-ci" style="left:26%;right:44%"></div><div class="fp-sq" style="left:37%;width:9px;height:9px"></div></div><div class="fp-val">−0.62 [−1.1, −0.2]</div></div>
+          <div class="fp-row"><div class="fp-lbl">Alzahrani et al., 2022</div><div class="fp-plot"><div class="fp-null"></div><div class="fp-ci" style="left:30%;right:40%"></div><div class="fp-sq" style="left:40%;width:7px;height:7px"></div></div><div class="fp-val">−0.41 [−0.9, −0.0]</div></div>
+          <div class="fp-row"><div class="fp-lbl">Bunck et al., 2021</div><div class="fp-plot"><div class="fp-null"></div><div class="fp-ci" style="left:22%;right:47%"></div><div class="fp-sq" style="left:34%;width:10px;height:10px"></div></div><div class="fp-val">−0.70 [−1.3, −0.2]</div></div>
+          <div class="fp-row"><div class="fp-lbl">Gava et al., 2020</div><div class="fp-plot"><div class="fp-null"></div><div class="fp-ci" style="left:35%;right:38%"></div><div class="fp-sq" style="left:43%;width:6px;height:6px"></div></div><div class="fp-val">−0.29 [−0.7, +0.1]</div></div>
+          <div class="fp-row"><div class="fp-lbl">Lim et al., 2019</div><div class="fp-plot"><div class="fp-null"></div><div class="fp-ci" style="left:24%;right:43%"></div><div class="fp-sq" style="left:36%;width:8px;height:8px"></div></div><div class="fp-val">−0.55 [−1.1, −0.1]</div></div>
+          <div class="fp-row" style="opacity:.45"><div class="fp-lbl">Nota et al., 2019</div><div class="fp-plot"><div class="fp-null"></div><div class="fp-ci" style="left:40%;right:33%"></div><div class="fp-sq" style="left:46%;width:7px;height:7px"></div></div><div class="fp-val">−0.18 [−0.6, +0.3]</div></div>
+          <div class="fp-row" style="opacity:.45"><div class="fp-lbl">Toorians et al., 2018</div><div class="fp-plot"><div class="fp-null"></div><div class="fp-ci" style="left:20%;right:44%"></div><div class="fp-sq" style="left:32%;width:11px;height:11px"></div></div><div class="fp-val">−0.77 [−1.4, −0.2]</div></div>
+          <div style="height:1px;background:rgba(255,255,255,.07);margin:8px 0 8px 148px"></div>
+
+          <!-- Diamond row -->
+          <div class="fp-row diam" style="height:32px">
+            <div class="fp-lbl">Total (k=89, HAKN)</div>
+            <div class="fp-plot" style="position:relative">
+              <div class="fp-null"></div>
+              <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) translateX(-28px);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-bottom:10px solid #34D399;margin-top:-5px"></div>
+              <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) translateX(-28px);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:10px solid #34D399;margin-top:5px"></div>
+              <div style="position:absolute;top:50%;left:22%;right:46%;transform:translateY(-50%);height:1.5px;background:rgba(52,211,153,.4)"></div>
+            </div>
+            <div class="fp-val dv">−0.52 [−0.8, −0.2]</div>
+          </div>
+          <div class="fp-sub" style="padding-left:148px;font-size:10px;color:rgba(255,255,255,.28);margin-top:3px">Heterogeneidade: I²=62%, Q=143.8 (df=88), p=0.03 · τ²=0.18</div>
+        </div>
+
+        <!-- R code -->
+        <div class="sectitle">Código R gerado pela IA</div>
+        <div class="rcode-copy" onclick="copyR()">📋 copiar código</div>
+        <div class="rcode" id="rcode-block"><span class="rc-c"># Dama · tE2 vs ADT — Análise gerada automaticamente</span>
+<span class="rc-k">library</span>(<span class="rc-s">meta</span>)
+<span class="rc-k">library</span>(<span class="rc-s">metafor</span>)
+
+<span class="rc-c"># Carregar dados extraídos do Dama</span>
+dados <span class="rc-k">&lt;-</span> <span class="rc-f">read.csv</span>(<span class="rc-s">"dama_extraction_tE2_ADT.csv"</span>)
+
+<span class="rc-c"># Meta-análise — efeitos aleatórios com HAKN</span>
+ma_ldl <span class="rc-k">&lt;-</span> <span class="rc-f">metacont</span>(
+  n.e=dados$n_estradiol, mean.e=dados$mean_ldl_e, sd.e=dados$sd_ldl_e,
+  n.c=dados$n_testo,     mean.c=dados$mean_ldl_c, sd.c=dados$sd_ldl_c,
+  studlab=dados$estudo,
+  data=dados,
+  sm=<span class="rc-s">"SMD"</span>,        <span class="rc-c"># Standardised mean difference</span>
+  method.tau=<span class="rc-s">"REML"</span>,  <span class="rc-c"># τ² por REML (mais estável)</span>
+  hakn=<span class="rc-s">TRUE</span>,         <span class="rc-c"># HAKN correction — IC mais conservador</span>
+  title=<span class="rc-s">"tE2 vs ADT — LDL Colesterol"</span>
+)
+
+<span class="rc-c"># Forest plot</span>
+<span class="rc-f">forest</span>(ma_ldl, sortvar=TE, print.tau2=<span class="rc-s">TRUE</span>)
+
+<span class="rc-c"># Análise de subgrupos — tipo de estrogênio</span>
+ma_sub <span class="rc-k">&lt;-</span> <span class="rc-f">update.meta</span>(ma_ldl,
+  subgroup=dados$tipo_estradiol,
+  subgroup.name=<span class="rc-s">"Tipo de estrogênio"</span>
+)
+<span class="rc-f">forest</span>(ma_sub)</div>
+
+      </div><!-- /anlys-main -->
+
+      <!-- RIGHT PANEL -->
+      <aside class="anlys-rp">
+        <div style="font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.22);margin-bottom:12px">Desfechos disponíveis</div>
+
+        <div onclick="selOut(this)" style="padding:8px 10px;border-radius:4px;margin-bottom:5px;cursor:pointer;background:rgba(37,99,235,.12);border:1px solid rgba(37,99,235,.35);transition:all .12s">
+          <div style="font-size:11.5px;font-weight:600;color:rgba(255,255,255,.85)">LDL Colesterol</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.35);margin-top:2px">SMD · 89 estudos · k pronto</div>
+        </div>
+        <div onclick="selOut(this)" style="padding:8px 10px;border-radius:4px;margin-bottom:5px;cursor:pointer;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);transition:all .12s">
+          <div style="font-size:11.5px;font-weight:600;color:rgba(255,255,255,.65)">HDL Colesterol</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.28);margin-top:2px">SMD · 72 estudos</div>
+        </div>
+        <div onclick="selOut(this)" style="padding:8px 10px;border-radius:4px;margin-bottom:5px;cursor:pointer;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);transition:all .12s">
+          <div style="font-size:11.5px;font-weight:600;color:rgba(255,255,255,.65)">Triglicerídeos</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.28);margin-top:2px">SMD · 67 estudos</div>
+        </div>
+        <div onclick="selOut(this)" style="padding:8px 10px;border-radius:4px;margin-bottom:5px;cursor:pointer;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);transition:all .12s">
+          <div style="font-size:11.5px;font-weight:600;color:rgba(255,255,255,.65)">Pressão Arterial</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.28);margin-top:2px">MD · 51 estudos</div>
+        </div>
+        <div style="padding:8px 10px;border-radius:4px;margin-bottom:5px;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.07)">
+          <div style="font-size:11.5px;font-weight:600;color:rgba(255,255,255,.3)">BMI / Composição corporal</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.22);margin-top:2px">MD · aguardando extração</div>
+        </div>
+        <div style="padding:8px 10px;border-radius:4px;margin-bottom:14px;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.07)">
+          <div style="font-size:11.5px;font-weight:600;color:rgba(255,255,255,.3)">Qualidade de Vida (QoL)</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.22);margin-top:2px">SMD · aguardando extração</div>
+        </div>
+
+        <div style="height:1px;background:rgba(255,255,255,.06);margin-bottom:12px"></div>
+
+        <div style="font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.22);margin-bottom:9px">Risco de Viés (ROB 2)</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.4);line-height:1.6;margin-bottom:9px">Avaliação pendente para 77 estudos</div>
+        <div style="display:flex;gap:6px;margin-bottom:5px">
+          <div style="flex:1;text-align:center;padding:7px 5px;border-radius:4px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.2)"><div style="font-size:16px;font-weight:700;color:#34D399">12</div><div style="font-size:9px;color:rgba(255,255,255,.3)">Baixo</div></div>
+          <div style="flex:1;text-align:center;padding:7px 5px;border-radius:4px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.2)"><div style="font-size:16px;font-weight:700;color:#FBBF24">—</div><div style="font-size:9px;color:rgba(255,255,255,.3)">Moderado</div></div>
+          <div style="flex:1;text-align:center;padding:7px 5px;border-radius:4px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2)"><div style="font-size:16px;font-weight:700;color:#F87171">—</div><div style="font-size:9px;color:rgba(255,255,255,.3)">Alto</div></div>
+        </div>
+
+        <div style="height:1px;background:rgba(255,255,255,.06);margin:12px 0"></div>
+
+        <div style="font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.22);margin-bottom:9px">GRADE of Evidence</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.35);line-height:1.6;margin-bottom:8px">Avaliação final após extração completa</div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="padding:5px 9px;border-radius:3px;background:rgba(255,255,255,.04);display:flex;justify-content:space-between"><span style="font-size:11px;color:rgba(255,255,255,.5)">LDL-c</span><span style="font-size:10px;color:rgba(255,255,255,.25)">a avaliar</span></div>
+          <div style="padding:5px 9px;border-radius:3px;background:rgba(255,255,255,.04);display:flex;justify-content:space-between"><span style="font-size:11px;color:rgba(255,255,255,.5)">HDL-c</span><span style="font-size:10px;color:rgba(255,255,255,.25)">a avaliar</span></div>
+          <div style="padding:5px 9px;border-radius:3px;background:rgba(255,255,255,.04);display:flex;justify-content:space-between"><span style="font-size:11px;color:rgba(255,255,255,.5)">QoL</span><span style="font-size:10px;color:rgba(255,255,255,.25)">a avaliar</span></div>
+        </div>
+      </aside>
+
+    </div><!-- /anlys-body -->
+  </div>
+</div>
+
+</div><!-- /screens -->
+
+<!-- Email modal -->
+<div id="email-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:none;align-items:center;justify-content:center">
+  <div style="background:#1D1A3A;border:1px solid rgba(37,99,235,.25);border-radius:8px;width:420px;max-width:90vw;overflow:hidden">
+    <div style="padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:space-between">
+      <span style="font-size:13px;font-weight:600">Pré-visualização do email</span>
+      <button onclick="hideEmailModal()" style="background:none;border:none;color:rgba(255,255,255,.4);cursor:pointer;font-size:16px">✕</button>
+    </div>
+    <div style="padding:16px 18px">
+      <div style="font-size:11px;color:rgba(255,255,255,.35);margin-bottom:3px">Para:</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.75);margin-bottom:10px">marco.vieira@pesquisa.br, ana.cavalcanti@unifesp.br</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.35);margin-bottom:3px">Assunto:</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.75);margin-bottom:12px">[Dama · tE2 vs ADT] Alerta de prazo — 30 jun 2026 (33 dias)</div>
+      <div style="background:rgba(255,255,255,.04);border-radius:5px;padding:13px;font-size:12px;color:rgba(255,255,255,.65);line-height:1.75">
+        Olá equipe,<br><br>
+        A IA do Dama detectou que o prazo de entrega do manuscrito (30 jun 2026) está em <strong style="color:#FBBF24">risco</strong> com o ritmo atual de screening.<br><br>
+        <strong style="color:rgba(255,255,255,.88)">Status atual:</strong><br>
+        · Screening: 312 / 847 (36.8%)<br>
+        · Kappa: κ = 0.81 ✓<br>
+        · Ritmo: 48 artigos/semana<br><br>
+        Para concluir o screening a tempo, seria necessário <strong style="color:#60A5FA">~58 artigos/semana</strong>.<br><br>
+        Att,<br>
+        <span style="color:#60A5FA">Dama ✦</span> — em nome de Fernanda Damas
+      </div>
+    </div>
+    <div style="padding:12px 18px;border-top:1px solid rgba(255,255,255,.07);display:flex;gap:8px">
+      <button onclick="hideEmailModal()" style="flex:1;padding:8px;border-radius:5px;background:rgba(37,99,235,.2);border:none;color:#60A5FA;font-size:12px;font-weight:600;cursor:pointer">📧 Enviar</button>
+      <button onclick="hideEmailModal()" style="padding:8px 16px;border-radius:5px;background:rgba(255,255,255,.07);border:none;color:rgba(255,255,255,.5);font-size:12px;cursor:pointer">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notification toast -->
+<div class="toast" id="toast">
+  <button class="toast-x" onclick="hideToast()">✕</button>
+  <div class="toast-t">Dama · tE2 vs ADT</div>
+  <div class="toast-b">⚡ Prazo se aproximando: 30 jun 2026 (33 dias). Screening em 36.8%.</div>
+</div>
+
+<script>
+'use strict';
+
+// ── Navigation ──────────────────────────────
+function go(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const t = document.getElementById('screen-' + screenId);
+  if (t) t.classList.add('active');
+  document.querySelectorAll('.s-item.demo').forEach(item => {
+    item.classList.toggle('cur', item.dataset.scr === screenId);
+  });
+}
+
+// Init
+go('team');
+
+// ── Screening ───────────────────────────────
+let micOn = false;
+function dec(d) {
+  ['i','m','e'].forEach(x => { const b = document.getElementById('b'+x); if(b) b.classList.remove('on'); });
+  const b = document.getElementById('b'+d); if(b) b.classList.add('on');
+  const ep = document.getElementById('ep'); if(ep) ep.classList.toggle('on', d==='e');
+}
+function micTog() {
+  micOn = !micOn;
+  const b = document.getElementById('bmic'); if(b) b.classList.toggle('on', micOn);
+}
+function selR(el) {
+  document.querySelectorAll('.echip').forEach(c => c.classList.remove('on')); el.classList.add('on');
+}
+document.addEventListener('keydown', e => {
+  const sc = document.querySelector('.screen.active');
+  if (!sc || sc.id !== 'screen-screening') return;
+  if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+  if (e.key==='i'||e.key==='I') dec('i');
+  if (e.key==='e'||e.key==='E') dec('e');
+  if (e.key==='?') dec('m');
+});
+
+// ── Full-text ────────────────────────────────
+const hlModes = [
+  {k:null,l:'◯ Nenhum',c:''},
+  {k:'p',l:'● P Pop.',c:'#60A5FA'},{k:'i',l:'● I Interv.',c:'#60A5FA'},
+  {k:'c',l:'● C Comp.',c:'#FBBF24'},{k:'o',l:'● O Desf.',c:'#34D399'},
+  {k:'t',l:'● T Tempo',c:'#F472B6'},{k:'w',l:'● ✍ Escrita',c:'#FB923C'}
+];
+let hlIdx=0;
+function cycleHL() {
+  hlIdx=(hlIdx+1)%hlModes.length;
+  const m=hlModes[hlIdx],t=document.getElementById('hl-txt');
+  if(t){t.textContent=m.l;t.style.color=m.c}
+  document.querySelectorAll('.hlbtn').forEach(b=>b.classList.remove('on'));
+  if(m.k){const a=document.querySelector('.hlbtn.h'+m.k);if(a)a.classList.add('on')}
+}
+function setHL(k,el) {
+  document.querySelectorAll('.hlbtn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  const m=hlModes.find(h=>h.k===k)||hlModes[0];
+  const t=document.getElementById('hl-txt');
+  if(t){t.textContent=m.l;t.style.color=m.c}
+}
+function ftD(btn,type) {
+  document.querySelectorAll('.bft').forEach(b=>{b.style.fontWeight='';b.style.background=''});
+  btn.style.fontWeight='700';
+  if(type==='i') btn.style.background='rgba(52,211,153,.2)';
+  if(type==='e') btn.style.background='rgba(248,113,113,.2)';
+}
+
+// AI Chat
+function sendChat() {
+  const inp=document.getElementById('ch-in');
+  if(!inp||!inp.value.trim()) return;
+  const msgs=document.getElementById('ch-msgs');
+  const um=document.createElement('div');
+  um.className='cmsg um';
+  um.innerHTML=`<div class="cav usr">F</div><div class="cbub">${inp.value.trim()}</div>`;
+  msgs.appendChild(um);
+  const typing=document.createElement('div');
+  typing.className='cmsg ai-m';
+  typing.innerHTML='<div class="cav ai">✦</div><div class="cbub" style="color:rgba(255,255,255,.3);font-style:italic">Analisando…</div>';
+  msgs.appendChild(typing);
+  msgs.scrollTop=msgs.scrollHeight;
+  inp.value='';
+  setTimeout(()=>{
+    typing.remove();
+    const am=document.createElement('div');
+    am.className='cmsg ai-m';
+    am.innerHTML='<div class="cav ai">✦</div><div class="cbub">Baseado no texto disponível, posso identificar os elementos PICOTT e comparar com o protocolo. Consulte os destaques no artigo para referência direta.</div>';
+    msgs.appendChild(am);
+    msgs.scrollTop=msgs.scrollHeight;
+  },800);
+}
+function chKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}}
+function sendSug(btn){const i=document.getElementById('ch-in');if(i){i.value=btn.textContent;sendChat()}}
+
+// ── Conflicts ───────────────────────────────
+function arbD(btn) {
+  document.querySelectorAll('.barb').forEach(b=>{b.style.fontWeight='';b.style.opacity='.5';b.style.background=''});
+  btn.style.fontWeight='700'; btn.style.opacity='1';
+}
+
+// ── Team chat ───────────────────────────────
+function tcSend() {
+  const inp=document.getElementById('tc-in');
+  if(!inp||!inp.value.trim()) return;
+  const msgs=document.querySelector('.tc-msgs');
+  const msg=document.createElement('div');
+  msg.className='tcmsg';
+  msg.innerHTML=`<div class="tcav fa">F</div><div class="tc-mbody"><div class="tc-mmeta"><span class="tc-mname">Fernanda D.</span><span class="tc-mtime">agora</span></div><div class="tc-mtext">${inp.value.trim()}</div></div>`;
+  msgs.appendChild(msg);
+  msgs.scrollTop=msgs.scrollHeight;
+  inp.value='';
+  // AI auto-reply after delay
+  setTimeout(()=>{
+    const ar=document.createElement('div');
+    ar.className='tcmsg';
+    ar.innerHTML='<div class="tcav ai">✦</div><div class="tc-mbody"><div class="tc-mmeta"><span class="tc-mname ai">Dama ✦</span><span class="tc-mtime">agora</span></div><div class="tc-mtext">Mensagem registrada. Posso gerar um update de progresso ou enviar um lembrete para a equipe se precisar.</div></div>';
+    msgs.appendChild(ar);
+    msgs.scrollTop=msgs.scrollHeight;
+  },1200);
+}
+function tcKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();tcSend()}}
+
+// ── Analysis ────────────────────────────────
+function selMeth(el) {
+  document.querySelectorAll('.meth-card').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function selOut(el) {
+  document.querySelectorAll('[onclick="selOut(this)"]').forEach(c => {
+    c.style.background='rgba(255,255,255,.04)';
+    c.style.borderColor='rgba(255,255,255,.06)';
+  });
+  el.style.background='rgba(37,99,235,.12)';
+  el.style.borderColor='rgba(37,99,235,.35)';
+}
+function copyR() {
+  const code = document.getElementById('rcode-block');
+  if (!code) return;
+  navigator.clipboard.writeText(code.innerText).then(() => {
+    document.querySelector('.rcode-copy').textContent = '✓ copiado!';
+    setTimeout(() => { document.querySelector('.rcode-copy').textContent = '📋 copiar código'; }, 2000);
+  }).catch(() => {});
+}
+
+// ── Notifications ───────────────────────────
+function reqNotif() {
+  if(!('Notification' in window)) {
+    document.getElementById('notif-status').textContent='Notificações não suportadas neste browser.';
+    return;
+  }
+  Notification.requestPermission().then(perm => {
+    if(perm==='granted') {
+      new Notification('Dama · tE2 vs ADT',{body:'⚡ Prazo se aproximando: 30 jun 2026 (33 dias). Screening em 36.8%.'});
+      document.getElementById('notif-status').textContent='✓ Notificações ativas';
+      showToast();
+    } else if(perm==='denied') {
+      document.getElementById('notif-status').textContent='Bloqueado pelo browser. Verifique as configurações.';
+    } else {
+      // blocked / dismissed - show in-app toast instead
+      showToast();
+    }
+  });
+}
+
+function showToast() {
+  const t=document.getElementById('toast');
+  t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),5000);
+}
+function hideToast(){document.getElementById('toast').classList.remove('on')}
+
+// ── Email modal ─────────────────────────────
+function showEmailModal() {
+  const m=document.getElementById('email-modal');
+  m.style.display='flex';
+}
+function hideEmailModal() {
+  const m=document.getElementById('email-modal');
+  m.style.display='none';
+}
+</script>
+</body>
+</html>

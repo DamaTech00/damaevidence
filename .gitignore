@@ -58,3 +58,10 @@ data/private/
 .Rhistory
 .RData
 .Rproj.user/
+
+# Python venv extra
+.venv_check/
+
+# Temp files
+*.tmp
+*.tmp.*
