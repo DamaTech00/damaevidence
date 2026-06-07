@@ -29,7 +29,7 @@ export default function PrismaPage() {
     return (
       <div className="flex-1 flex items-center justify-center text-sm"
         style={{ color: "rgba(var(--ink),0.35)" }}>
-        Gerando PRISMA...
+        Generating PRISMA...
       </div>
     );
   }
@@ -47,7 +47,7 @@ export default function PrismaPage() {
         <div className="flex-1">
           <div className="text-sm font-semibold tracking-tight">PRISMA 2020</div>
           <div className="text-xs" style={{ color: "rgba(var(--ink),0.3)" }}>
-            Diagrama gerado em tempo real · {flow.included.studies_included} estudos incluídos
+            Diagram generated in real time · {flow.included.studies_included} included studies
           </div>
         </div>
         <div className="flex gap-1">
@@ -67,7 +67,7 @@ export default function PrismaPage() {
         style={{ borderBottom: "1px solid var(--border)" }}
       >
         {(["diagram", "checklist", "methods"] as const).map((t) => {
-          const labels = { diagram: "Diagrama", checklist: `Checklist (${checklist.complete}/27)`, methods: "Texto de Métodos" };
+          const labels = { diagram: "Diagram", checklist: `Checklist (${checklist.complete}/27)`, methods: "Methods Text" };
           return (
             <button
               key={t}
@@ -107,22 +107,22 @@ export default function PrismaPage() {
             {/* Numbers summary */}
             <div className="w-56 flex-shrink-0 flex flex-col gap-3">
               <PhaseCard
-                title="Identificação"
+                title="Identification"
                 color="#5B8FCF"
                 rows={[
-                  { label: "Registros", value: flow.identification.records_identified },
-                  { label: "Duplicatas", value: flow.identification.duplicates_removed, red: true },
-                  { label: "Únicos", value: flow.identification.records_after_dedup, bold: true },
+                  { label: "Records", value: flow.identification.records_identified },
+                  { label: "Duplicates", value: flow.identification.duplicates_removed, red: true },
+                  { label: "Unique", value: flow.identification.records_after_dedup, bold: true },
                 ]}
               />
               <PhaseCard
-                title="Triagem"
+                title="Screening"
                 color="#5B8FCF"
                 rows={[
-                  { label: "Triados", value: flow.screening.records_screened },
-                  { label: "Excluídos", value: flow.screening.records_excluded, red: true },
+                  { label: "Screened", value: flow.screening.records_screened },
+                  { label: "Excluded", value: flow.screening.records_excluded, red: true },
                   {
-                    label: "Progresso",
+                    label: "Progress",
                     value: `${flow.screening.progress_pct}%`,
                     amber: flow.screening.in_progress,
                     green: !flow.screening.in_progress,
@@ -130,20 +130,20 @@ export default function PrismaPage() {
                 ]}
               />
               <PhaseCard
-                title="Elegibilidade"
+                title="Eligibility"
                 color="#5B8FCF"
                 rows={[
                   { label: "Full-texts", value: flow.eligibility.fulltext_assessed },
-                  { label: "Excluídos", value: flow.eligibility.fulltext_excluded, red: true },
+                  { label: "Excluded", value: flow.eligibility.fulltext_excluded, red: true },
                 ]}
               />
               <PhaseCard
-                title="Incluídos"
+                title="Included"
                 color="#2E8B57"
                 rows={[
-                  { label: "Estudos", value: flow.included.studies_included, green: true, bold: true },
-                  { label: "Síntese qual.", value: flow.included.qualitative_synthesis },
-                  { label: "Metanálise", value: flow.included.quantitative_synthesis || "—" },
+                  { label: "Studies", value: flow.included.studies_included, green: true, bold: true },
+                  { label: "Qual. synthesis", value: flow.included.qualitative_synthesis },
+                  { label: "Meta-analysis", value: flow.included.quantitative_synthesis || "—" },
                 ]}
               />
             </div>
@@ -158,7 +158,7 @@ export default function PrismaPage() {
               style={{ background: "var(--bg-card)", border: "1px solid rgba(var(--ink),0.07)" }}>
               <div className="flex-1">
                 <div className="flex justify-between text-xs mb-1.5">
-                  <span style={{ color: "rgba(var(--ink),0.55)" }}>Completude do relatório</span>
+                  <span style={{ color: "rgba(var(--ink),0.55)" }}>Report completeness</span>
                   <span style={{ color: "#5B8FCF", fontWeight: 600 }}>{checklist.pct}%</span>
                 </div>
                 <div className="h-1.5 rounded-full overflow-hidden"
@@ -238,9 +238,9 @@ export default function PrismaPage() {
           <div className="p-6 max-w-2xl">
             <div className="flex items-center justify-between mb-3">
               <div>
-                <h3 className="text-sm font-semibold">Parágrafo de Métodos</h3>
+                <h3 className="text-sm font-semibold">Methods Paragraph</h3>
                 <p className="text-xs mt-0.5" style={{ color: "rgba(var(--ink),0.35)" }}>
-                  Gerado a partir dos dados reais · pronto para colar no manuscrito
+                  Generated from the real data · ready to paste into the manuscript
                 </p>
               </div>
               <button
@@ -252,7 +252,7 @@ export default function PrismaPage() {
                 }}
               >
                 {copied ? <Check size={13} /> : <Copy size={13} />}
-                {copied ? "Copiado!" : "Copiar"}
+                {copied ? "Copied!" : "Copy"}
               </button>
             </div>
 
@@ -276,7 +276,7 @@ export default function PrismaPage() {
                 color: "rgba(var(--ink),0.45)",
               }}
             >
-              <strong style={{ color: "#5B8FCF" }}>Citação obrigatória: </strong>
+              <strong style={{ color: "#5B8FCF" }}>Required citation: </strong>
               {report.citation}
             </div>
           </div>

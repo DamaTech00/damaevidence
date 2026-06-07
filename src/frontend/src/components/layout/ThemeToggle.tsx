@@ -21,7 +21,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={toggle}
-      title={theme === "dark" ? "Mudar para tema claro (Cochrane)" : "Mudar para tema escuro"}
+      title={theme === "dark" ? "Switch to light theme (Cochrane)" : "Switch to dark theme"}
       className="flex items-center gap-2 w-full px-2 py-1.5 rounded text-xs transition-all"
       style={{ background: "rgba(var(--ink),0.05)", color: "rgba(var(--ink),0.55)" }}
     >
@@ -32,7 +32,7 @@ export function ThemeToggle() {
         // moon
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
       )}
-      <span className="flex-1 text-left">{theme === "dark" ? "Tema: escuro" : "Tema: claro (Cochrane)"}</span>
+      <span className="flex-1 text-left">{theme === "dark" ? "Theme: dark" : "Theme: light (Cochrane)"}</span>
     </button>
   );
 }

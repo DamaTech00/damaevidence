@@ -1,99 +1,298 @@
-import { ModulePreview } from "@/components/layout/ModulePreview";
+"use client";
 
-const MESSAGES = [
-  { who: "Co-revisor", color: "#0891B2", mine: false, text: "Terminei minha triagem 🎉 faltam 2 conflitos pra resolver" },
-  { who: "Fernanda", color: "#2E5FA3", mine: true, text: "Boa! Resolvo hoje à noite. Árbitro, dá o desempate no c-2?" },
-  { who: "Dama ✦", color: "#244E86", mine: false, ai: true, text: "📌 Lembrete: triagem dupla-cega vence em 4 dias (15/06). 242 registros restantes." },
+import { useState } from "react";
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * Team Chat & Copilot — tE2 vs ADT systematic review.
+ * Team: Meta-Analysis Academy. Demo data, frontend-only.
+ * ────────────────────────────────────────────────────────────────────────── */
+
+type Channel = { id: string; name: string; unread?: number };
+const CHANNELS: Channel[] = [
+  { id: "general", name: "general" },
+  { id: "full-text", name: "full-text", unread: 3 },
+  { id: "conflicts", name: "conflicts", unread: 1 },
+  { id: "extraction", name: "extraction" },
 ];
 
-const DEADLINES = [
-  { task: "Triagem dupla-cega", date: "15/06", left: "4 dias", color: "#FBBF24", status: "em andamento" },
-  { task: "Resolução de conflitos", date: "18/06", left: "7 dias", color: "#5B8FCF", status: "pendente" },
-  { task: "Extração de dados", date: "30/06", left: "19 dias", color: "rgba(var(--ink),0.4)", status: "não iniciado" },
+type Member = { name: string; initials: string; color: string; role: string; on: boolean };
+const TEAM: Member[] = [
+  { name: "Fernanda Damasceno de Souza", initials: "FD", color: "#2E5FA3", role: "Lead reviewer", on: true },
+  { name: "Karine Eskandar", initials: "KE", color: "#2E8B57", role: "Reviewer 2", on: true },
+  { name: "Mariana Milet", initials: "MM", color: "#818CF8", role: "Reviewer", on: true },
+  { name: "Begüm Alkan", initials: "BA", color: "#E0567A", role: "Reviewer", on: false },
+  { name: "Ibrahim Feyissa", initials: "IF", color: "#FB923C", role: "Reviewer", on: true },
+  { name: "Rodrigo Sobral Neves", initials: "RS", color: "#0891B2", role: "Arbiter", on: false },
 ];
 
-const PEOPLE = [
-  { name: "Fernanda", role: "Revisor 1", on: true },
-  { name: "Co-revisor", role: "Revisor 2", on: true },
-  { name: "Árbitro", role: "Arbitragem", on: false },
-  { name: "Dama ✦", role: "Copiloto IA", on: true },
+const COLOR_OF: Record<string, string> = Object.fromEntries(TEAM.map((m) => [m.name, m.color]));
+const INITIALS_OF: Record<string, string> = Object.fromEntries(TEAM.map((m) => [m.name, m.initials]));
+
+/* ── Message thread for #general ───────────────────────────────────────────── */
+type TextMsg = { kind: "text"; who: string; time: string; text: string };
+type AiCard =
+  | { kind: "ai"; variant: "reminder"; time: string; title: string; body: string; meta: string; actions: string[] }
+  | { kind: "ai"; variant: "stats"; time: string; title: string; stats: { k: string; v: string; c: string }[]; actions: string[] }
+  | { kind: "ai"; variant: "alert"; time: string; title: string; body: string; meta: string; actions: string[] };
+type Msg = TextMsg | AiCard;
+
+const THREAD: Msg[] = [
+  { kind: "text", who: "Fernanda Damasceno de Souza", time: "08:42", text: "Morning all ☀️ Picking screening back up — I'm through title/abstract on the PubMed batch. How's everyone tracking?" },
+  { kind: "text", who: "Karine Eskandar", time: "08:51", text: "Done with my half of Embase. Flagged a few Russell 2022 satellite papers — same cohort, different outcomes." },
+  {
+    kind: "ai", variant: "reminder", time: "08:52",
+    title: "Reminder · Double-blind screening",
+    body: "Due Jun 15 — 242 records still need a second independent vote before the deadline.",
+    meta: "242 records left · 8 days",
+    actions: ["Open my queue", "Snooze"],
+  },
+  { kind: "text", who: "Mariana Milet", time: "09:03", text: "I'll take 120 of those today. Quick one: do conference abstracts with no full text count as 'include' at this stage, or park them in #conflicts?" },
+  { kind: "text", who: "Ibrahim Feyissa", time: "09:10", text: "Include at T/A, decide at full-text. We can resolve the no-full-text ones together later this week." },
+  {
+    kind: "ai", variant: "stats", time: "09:11",
+    title: "Screening progress · live",
+    stats: [
+      { k: "Screened", v: "720/744", c: "#5B8FCF" },
+      { k: "Included", v: "53", c: "#2E8B57" },
+      { k: "Inter-rater κ", v: "0.82", c: "#2E8B57" },
+    ],
+    actions: ["View PRISMA", "Export log"],
+  },
+  { kind: "text", who: "Begüm Alkan", time: "09:24", text: "κ of 0.82 is solid 👏 The disagreements are mostly on the comparator definition — pure ADT vs ADT + RT." },
+  { kind: "text", who: "Rodrigo Sobral Neves", time: "09:31", text: "As arbiter I'll take the comparator conflicts. Send them to #conflicts and tag me." },
+  {
+    kind: "ai", variant: "alert", time: "09:33",
+    title: "Heterogeneity alert · Hot flushes",
+    body: "Pooled RR 0.39 [0.31, 0.49] but I² = 55%. Consider a pre-specified subgroup analysis (transdermal dose / trial design) before finalizing.",
+    meta: "Outcome: Hot flushes (incidence) · k = 3",
+    actions: ["Open analysis", "Plan subgroup"],
+  },
+  { kind: "text", who: "Fernanda Damasceno de Souza", time: "09:40", text: "Good catch — let's split by patch dose. Mariana, can you log the dose for each included trial in #extraction? 🙏" },
 ];
 
-export default function ChatPage() {
+const AI_VARIANT_ICON: Record<string, string> = { reminder: "📌", stats: "📊", alert: "⚠" };
+
+function Avatar({ name, size = 28 }: { name: string; size?: number }) {
+  const ai = name.startsWith("Dama");
+  const color = ai ? "#2E5FA3" : COLOR_OF[name] ?? "#5B8FCF";
+  const initials = ai ? "✦" : INITIALS_OF[name] ?? name.slice(0, 2).toUpperCase();
   return (
-    <ModulePreview
-      eyebrow="Equipe"
-      title="Chat da Equipe & Copiloto"
-      phase="fase2"
-      icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>}
-      intro="O espaço de comunicação da revisão: um canal geral do grupo, mensagens privadas entre os revisores, e lembretes automáticos de prazos. O copiloto Dama ✦ participa do chat como um membro — avisa de pendências e responde sobre o projeto."
-      features={[
-        "Canal geral do grupo + mensagens diretas (privadas) entre revisores",
-        "Lembretes automáticos de prazos (triagem, conflitos, extração)",
-        "Dama ✦ como participante: avisa pendências e aponta lacunas",
-        "Histórico ligado às decisões e ao estado do projeto",
-      ]}
-      mockBare
-      mock={
-        <>
-          {/* ── Chat preview ── */}
-          <div className="rounded-lg overflow-hidden" style={{ background: "var(--bg-card)", border: "1px solid rgba(var(--ink),0.07)" }}>
-            <div className="flex" style={{ minHeight: 230 }}>
-              {/* people rail */}
-              <div className="flex-shrink-0 p-3" style={{ width: 150, borderRight: "1px solid rgba(var(--ink),0.06)" }}>
-                <div className="text-[10px] font-bold uppercase tracking-wider mb-2" style={{ color: "rgba(var(--ink),0.3)" }}>Canais</div>
-                <div className="text-xs px-2 py-1 rounded mb-3" style={{ background: "rgba(46,95,163,0.16)", color: "rgba(var(--ink),0.9)" }}># Geral</div>
-                <div className="text-[10px] font-bold uppercase tracking-wider mb-2" style={{ color: "rgba(var(--ink),0.3)" }}>Mensagens diretas</div>
-                <div className="flex flex-col gap-1.5">
-                  {PEOPLE.map((p) => (
-                    <div key={p.name} className="flex items-center gap-1.5 text-xs" style={{ color: "rgba(var(--ink),0.55)" }}>
-                      <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: p.on ? "#2E8B57" : "rgba(var(--ink),0.2)" }} />
-                      {p.name}
-                    </div>
-                  ))}
-                </div>
-              </div>
+    <div
+      className="rounded-full flex-shrink-0 flex items-center justify-center font-bold"
+      style={{ width: size, height: size, background: color, color: "rgba(255,255,255,0.95)", fontSize: size * 0.36 }}
+    >
+      {initials}
+    </div>
+  );
+}
 
-              {/* messages */}
-              <div className="flex-1 flex flex-col">
-                <div className="px-3 py-2 text-xs flex items-center gap-2" style={{ borderBottom: "1px solid rgba(var(--ink),0.06)", background: "rgba(251,191,36,0.08)", color: "#FBBF24" }}>
-                  📌 Prazo fixado: Triagem dupla-cega — 15/06 (faltam 4 dias)
-                </div>
-                <div className="flex-1 p-3 flex flex-col gap-2.5">
-                  {MESSAGES.map((m, i) => (
-                    <div key={i} className={`flex gap-2 ${m.mine ? "flex-row-reverse" : ""}`}>
-                      <div className="w-6 h-6 rounded-full flex-shrink-0 flex items-center justify-center text-[10px] font-bold text-white" style={{ background: m.color }}>
-                        {m.ai ? "✦" : m.who[0]}
-                      </div>
-                      <div className="max-w-[78%]">
-                        <div className="text-[10px] mb-0.5" style={{ color: "rgba(var(--ink),0.35)" }}>{m.who}</div>
-                        <div className="text-xs px-2.5 py-1.5 rounded-lg" style={{ background: m.mine ? "#1F3864" : m.ai ? "rgba(46,95,163,0.12)" : "rgba(var(--ink),0.06)", color: m.mine ? "rgba(255,255,255,0.92)" : "rgba(var(--ink),0.8)" }}>
-                          {m.text}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+/* ── AI copilot card ───────────────────────────────────────────────────────── */
+function AiCardView({ c }: { c: AiCard }) {
+  return (
+    <div className="flex gap-2.5">
+      <Avatar name="Dama ✦" />
+      <div className="max-w-[82%] flex-1">
+        <div className="flex items-center gap-2 mb-1">
+          <span className="text-[11px] font-semibold" style={{ color: "#5B8FCF" }}>Dama ✦</span>
+          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "rgba(46,95,163,0.15)", color: "#5B8FCF" }}>AI copilot</span>
+          <span className="text-[10px]" style={{ color: "rgba(var(--ink),0.3)" }}>{c.time}</span>
+        </div>
+        <div
+          className="rounded-lg overflow-hidden"
+          style={{ background: "rgba(46,95,163,0.06)", borderLeft: "2px solid #5B8FCF", border: "1px solid rgba(46,95,163,0.18)" }}
+        >
+          <div className="px-3 py-2 flex items-center gap-2" style={{ borderBottom: "1px solid rgba(46,95,163,0.12)" }}>
+            <span className="text-xs">{AI_VARIANT_ICON[c.variant]}</span>
+            <span className="text-xs font-semibold" style={{ color: "rgba(var(--ink),0.78)" }}>{c.title}</span>
           </div>
 
-          {/* ── Deadlines ── */}
-          <div className="rounded-lg p-4" style={{ background: "var(--bg-card)", border: "1px solid rgba(var(--ink),0.07)" }}>
-            <div className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "rgba(var(--ink),0.3)" }}>Prazos & lembretes</div>
-            <div className="flex flex-col gap-1.5">
-              {DEADLINES.map((d) => (
-                <div key={d.task} className="flex items-center gap-3 text-xs px-3 py-2 rounded" style={{ background: "rgba(var(--ink),0.03)" }}>
-                  <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: d.color }} />
-                  <span style={{ color: "rgba(var(--ink),0.72)", flex: 1 }}>{d.task}</span>
-                  <span style={{ color: "rgba(var(--ink),0.4)" }}>{d.date}</span>
-                  <span style={{ color: d.color, fontWeight: 600, width: 64, textAlign: "right" }}>{d.left}</span>
+          <div className="px-3 py-2.5">
+            {c.variant === "stats" ? (
+              <div className="grid grid-cols-3 gap-2">
+                {c.stats.map((s) => (
+                  <div key={s.k} className="rounded-lg px-2 py-2 text-center" style={{ background: "rgba(var(--ink),0.04)" }}>
+                    <div className="text-sm font-bold" style={{ color: s.c }}>{s.v}</div>
+                    <div className="text-[9px] mt-0.5" style={{ color: "rgba(var(--ink),0.4)" }}>{s.k}</div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <>
+                <div className="text-xs" style={{ color: "rgba(var(--ink),0.7)", lineHeight: 1.55 }}>{c.body}</div>
+                <div className="text-[10px] mt-1.5 flex items-center gap-1.5" style={{ color: c.variant === "alert" ? "#FBBF24" : "rgba(var(--ink),0.4)" }}>
+                  <span className="w-1.5 h-1.5 rounded-full" style={{ background: c.variant === "alert" ? "#FBBF24" : "#5B8FCF" }} />
+                  {c.meta}
+                </div>
+              </>
+            )}
+          </div>
+
+          <div className="px-3 pb-2.5 flex gap-1.5">
+            {c.actions.map((a, i) => (
+              <button
+                key={a}
+                className="text-[10px] font-semibold px-2.5 py-1 rounded-md border-0 transition-all"
+                style={
+                  i === 0
+                    ? { background: "rgba(46,95,163,0.16)", color: "#5B8FCF" }
+                    : { background: "rgba(var(--ink),0.05)", color: "rgba(var(--ink),0.45)" }
+                }
+              >
+                {a}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TextMsgView({ m }: { m: TextMsg }) {
+  const color = COLOR_OF[m.who] ?? "#5B8FCF";
+  return (
+    <div className="flex gap-2.5">
+      <Avatar name={m.who} />
+      <div className="max-w-[82%]">
+        <div className="flex items-baseline gap-2 mb-1">
+          <span className="text-[11px] font-semibold" style={{ color }}>{m.who}</span>
+          <span className="text-[10px]" style={{ color: "rgba(var(--ink),0.3)" }}>{m.time}</span>
+        </div>
+        <div className="text-xs px-3 py-2 rounded-lg" style={{ background: "rgba(var(--ink),0.05)", color: "rgba(var(--ink),0.8)", lineHeight: 1.5 }}>
+          {m.text}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function ChatPage() {
+  const [active, setActive] = useState("general");
+
+  return (
+    <div className="flex-1 flex flex-col overflow-hidden">
+      {/* Topbar */}
+      <div
+        className="h-[50px] px-5 flex items-center gap-4 flex-shrink-0"
+        style={{ background: "var(--bg-base)", borderBottom: "1px solid var(--border)" }}
+      >
+        <div className="text-sm font-semibold tracking-tight">Team Chat</div>
+        <span className="text-xs" style={{ color: "rgba(var(--ink),0.35)" }}>
+          Meta-Analysis Academy · {TEAM.length} reviewers · Dama ✦ copilot
+        </span>
+      </div>
+
+      <div className="flex-1 overflow-hidden flex">
+        {/* LEFT: channels + members */}
+        <aside className="flex-shrink-0 overflow-y-auto" style={{ width: 232, background: "var(--bg-surface)", borderRight: "1px solid var(--border)" }}>
+          <div className="p-3.5" style={{ borderBottom: "1px solid rgba(var(--ink),0.05)" }}>
+            <div className="text-xs font-semibold uppercase tracking-wider mb-2.5" style={{ color: "rgba(var(--ink),0.3)" }}>
+              Channels
+            </div>
+            {CHANNELS.map((ch) => {
+              const on = active === ch.id;
+              return (
+                <button
+                  key={ch.id}
+                  onClick={() => setActive(ch.id)}
+                  className="w-full text-left rounded px-2.5 py-1.5 mb-1 flex items-center justify-between transition-all border-0"
+                  style={{ background: on ? "rgba(46,95,163,0.14)" : "transparent" }}
+                >
+                  <span className="text-xs" style={{ color: on ? "#5B8FCF" : "rgba(var(--ink),0.6)", fontWeight: on ? 600 : 400 }}>
+                    <span style={{ color: "rgba(var(--ink),0.3)" }}>#</span> {ch.name}
+                  </span>
+                  {ch.unread && (
+                    <span className="text-[9px] font-bold px-1.5 rounded-full" style={{ background: "#F87171", color: "rgba(255,255,255,0.95)" }}>
+                      {ch.unread}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+
+            {/* Dama copilot entry */}
+            <button
+              onClick={() => setActive("dama")}
+              className="w-full text-left rounded px-2.5 py-1.5 mt-1 flex items-center gap-2 transition-all border-0"
+              style={{ background: active === "dama" ? "rgba(46,95,163,0.14)" : "rgba(46,95,163,0.06)", border: "1px solid rgba(46,95,163,0.18)" }}
+            >
+              <Avatar name="Dama ✦" size={18} />
+              <span className="text-xs font-semibold" style={{ color: "#5B8FCF" }}>Dama ✦</span>
+              <span className="text-[9px] ml-auto" style={{ color: "rgba(var(--ink),0.35)" }}>AI copilot</span>
+            </button>
+          </div>
+
+          <div className="p-3.5">
+            <div className="text-xs font-semibold uppercase tracking-wider mb-2.5" style={{ color: "rgba(var(--ink),0.3)" }}>
+              Team · {TEAM.filter((m) => m.on).length} online
+            </div>
+            <div className="flex flex-col gap-2">
+              {TEAM.map((m) => (
+                <div key={m.name} className="flex items-center gap-2">
+                  <div className="relative flex-shrink-0">
+                    <Avatar name={m.name} size={24} />
+                    <span
+                      className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full"
+                      style={{ background: m.on ? "#2E8B57" : "rgba(var(--ink),0.25)", border: "1.5px solid var(--bg-surface)" }}
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-medium truncate" style={{ color: "rgba(var(--ink),0.7)" }}>{m.name}</div>
+                    <div className="text-[9px] truncate" style={{ color: "rgba(var(--ink),0.35)" }}>{m.role}</div>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
-        </>
-      }
-    />
+        </aside>
+
+        {/* CENTER: thread */}
+        <div className="flex-1 flex flex-col overflow-hidden">
+          {/* channel header */}
+          <div className="px-5 py-2.5 flex items-center gap-2 flex-shrink-0" style={{ borderBottom: "1px solid rgba(var(--ink),0.06)" }}>
+            <span className="text-sm font-semibold" style={{ color: "rgba(var(--ink),0.8)" }}>
+              <span style={{ color: "rgba(var(--ink),0.3)" }}>#</span> {CHANNELS.find((c) => c.id === active)?.name ?? "general"}
+            </span>
+            <span className="text-[11px]" style={{ color: "rgba(var(--ink),0.35)" }}>
+              · {TEAM.length} members · tE2 vs ADT review
+            </span>
+            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full ml-auto" style={{ background: "rgba(251,191,36,0.15)", color: "#FBBF24" }}>
+              📌 Screening due Jun 15
+            </span>
+          </div>
+
+          {/* messages */}
+          <div className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-4">
+            <div className="text-center">
+              <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: "rgba(var(--ink),0.05)", color: "rgba(var(--ink),0.35)" }}>
+                Today · Jun 7
+              </span>
+            </div>
+            {THREAD.map((m, i) =>
+              m.kind === "ai" ? <AiCardView key={i} c={m} /> : <TextMsgView key={i} m={m} />
+            )}
+          </div>
+
+          {/* input */}
+          <div className="px-5 py-3 flex-shrink-0" style={{ borderTop: "1px solid rgba(var(--ink),0.06)" }}>
+            <div className="flex items-center gap-2 rounded-lg px-3 py-2" style={{ background: "var(--bg-card)", border: "1px solid rgba(var(--ink),0.1)" }}>
+              <span className="text-xs flex-shrink-0" style={{ color: "rgba(var(--ink),0.3)" }}>＋</span>
+              <input
+                type="text"
+                placeholder="Message #general… (use @Dama for the copilot)"
+                className="flex-1 bg-transparent text-xs outline-none"
+                style={{ color: "rgba(var(--ink),0.8)" }}
+              />
+              <button
+                className="text-xs font-semibold px-3 py-1.5 rounded-md border-0 flex items-center gap-1 flex-shrink-0"
+                style={{ background: "#2E5FA3", color: "rgba(255,255,255,0.95)" }}
+              >
+                Send <span>→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

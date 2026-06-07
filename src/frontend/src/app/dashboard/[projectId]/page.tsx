@@ -21,7 +21,7 @@ export default function ProjectOverviewPage() {
     return (
       <div className="flex-1 flex items-center justify-center text-sm"
         style={{ color: "rgba(var(--ink),0.35)" }}>
-        Carregando...
+        Loading...
       </div>
     );
   }
@@ -44,11 +44,11 @@ export default function ProjectOverviewPage() {
           <div className="grid grid-cols-3 gap-3 mb-6">
             {[
               { label: "Total", value: stats.total, color: undefined },
-              { label: "Triados", value: stats.screened, color: "#5B8FCF" },
-              { label: "Restantes", value: stats.remaining, color: undefined },
-              { label: "Incluídos", value: stats.included, color: "#2E8B57" },
-              { label: "Excluídos", value: stats.excluded, color: "#F87171" },
-              { label: "Conflitos", value: stats.conflicts, color: "#FBBF24" },
+              { label: "Screened", value: stats.screened, color: "#5B8FCF" },
+              { label: "Remaining", value: stats.remaining, color: undefined },
+              { label: "Included", value: stats.included, color: "#2E8B57" },
+              { label: "Excluded", value: stats.excluded, color: "#F87171" },
+              { label: "Conflicts", value: stats.conflicts, color: "#FBBF24" },
             ].map(({ label, value, color }) => (
               <div key={label} className="rounded-lg p-3 text-center"
                 style={{ background: "var(--bg-card)", border: "1px solid rgba(var(--ink),0.07)" }}>
@@ -69,7 +69,7 @@ export default function ProjectOverviewPage() {
             style={{ background: "var(--bg-card)", border: "1px solid rgba(var(--ink),0.07)" }}>
             <div className="text-xs font-semibold uppercase tracking-wider mb-3"
               style={{ color: "rgba(var(--ink),0.3)" }}>
-              PICOTT do protocolo
+              Protocol PICOTT
             </div>
             {Object.entries(picott)
               .filter(([k]) => !k.startsWith("_"))
@@ -93,10 +93,10 @@ export default function ProjectOverviewPage() {
         {/* Quick actions */}
         <div className="grid grid-cols-2 gap-3">
           {[
-            { label: "Continuar triagem →", href: "screening", color: "#2E5FA3" },
-            { label: "Ver conflitos", href: "conflicts", color: "rgba(251,191,36,0.7)" },
+            { label: "Continue screening →", href: "screening", color: "#2E5FA3" },
+            { label: "View conflicts", href: "conflicts", color: "rgba(251,191,36,0.7)" },
             { label: "PRISMA 2020", href: "prisma", color: "rgba(91,143,207,0.7)" },
-            { label: "Importar artigos", href: "#", color: "rgba(var(--ink),0.2)" },
+            { label: "Import articles", href: "#", color: "rgba(var(--ink),0.2)" },
           ].map(({ label, href, color }) => (
             <button
               key={label}

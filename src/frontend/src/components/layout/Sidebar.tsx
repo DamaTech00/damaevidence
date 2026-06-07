@@ -74,7 +74,7 @@ export function Sidebar({ project, stats }: SidebarProps) {
         <div className="mb-0.5">
           <div className="text-xs font-semibold uppercase tracking-widest px-[17px] pt-2.5 pb-1"
             style={{ color: "rgba(var(--ink),0.2)", letterSpacing: "0.08em" }}>
-            Projeto
+            Project
           </div>
           <NavItem label="Protocol" href={`/dashboard/${project.id}/protocol`} tag="done" active={isActive("protocol")} />
           <NavItem label="Import" href={`/dashboard/${project.id}/import`} tag="done" active={isActive("import")} />
@@ -84,7 +84,7 @@ export function Sidebar({ project, stats }: SidebarProps) {
         <div className="mb-0.5">
           <div className="text-xs font-semibold uppercase tracking-widest px-[17px] pt-2.5 pb-1"
             style={{ color: "rgba(var(--ink),0.2)", letterSpacing: "0.08em" }}>
-            Revisão
+            Review
           </div>
           <NavItem
             label="Screening"
@@ -117,7 +117,7 @@ export function Sidebar({ project, stats }: SidebarProps) {
         <div className="mb-0.5">
           <div className="text-xs font-semibold uppercase tracking-widest px-[17px] pt-2.5 pb-1"
             style={{ color: "rgba(var(--ink),0.2)", letterSpacing: "0.08em" }}>
-            Publicação
+            Publication
           </div>
           <NavItem label="Radar" href={`/dashboard/${project.id}/radar`} aiBadge active={isActive("radar")} />
           <NavItem label="Graphical Abstract" href={`/dashboard/${project.id}/graphical`} active={isActive("graphical")} />
@@ -129,10 +129,10 @@ export function Sidebar({ project, stats }: SidebarProps) {
         <div>
           <div className="text-xs font-semibold uppercase tracking-widest px-[17px] pt-2.5 pb-1"
             style={{ color: "rgba(var(--ink),0.2)", letterSpacing: "0.08em" }}>
-            Equipe
+            Team
           </div>
           <NavItem
-            label="Visão geral"
+            label="Overview"
             href={`/dashboard/${project.id}`}
             active={pathname === `/dashboard/${project.id}`}
           />
@@ -177,7 +177,7 @@ export function Sidebar({ project, stats }: SidebarProps) {
               style={{ background: "#2E5FA3", animation: "pulse 2s infinite" }}
             />
             <span className="text-xs" style={{ color: "rgba(var(--ink),0.35)" }}>
-              Blind ativo
+              Blind active
             </span>
             {stats.kappa !== null && (
               <span className="ml-auto text-xs font-bold" style={{ color: "#2E8B57" }}>
@@ -196,7 +196,7 @@ export function Sidebar({ project, stats }: SidebarProps) {
             className="flex items-center gap-2 pt-2 cursor-pointer group"
             style={{ borderTop: "1px solid var(--border)" }}
             onClick={logout}
-            title="Clique para sair"
+            title="Click to sign out"
           >
             <div
               className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0"

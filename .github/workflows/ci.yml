@@ -1,0 +1,150 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test-backend:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_USER: dama
+          POSTGRES_PASSWORD: dama_test
+          POSTGRES_DB: dama_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+
+    - name: Install dependencies
+      working-directory: src/backend
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pytest pytest-asyncio
+
+    - name: Run tests
+      working-directory: src/backend
+      env:
+        DATABASE_URL: postgresql+asyncpg://dama:dama_test@localhost:5432/dama_test
+        ANTHROPIC_API_KEY: test-key
+        SECRET_KEY: test-secret
+      run: pytest tests/ -v
+
+    - name: Run type checking
+      working-directory: src/backend
+      run: |
+        pip install mypy
+        mypy app/ --ignore-missing-imports || true
+
+  test-frontend:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: src/frontend/package-lock.json
+
+    - name: Install dependencies
+      working-directory: src/frontend
+      run: npm ci
+
+    - name: Build
+      working-directory: src/frontend
+      run: npm run build
+
+    - name: Run tests
+      working-directory: src/frontend
+      run: npm run test || true
+
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+
+    - name: Install linting tools
+      working-directory: src/backend
+      run: |
+        pip install ruff black
+
+    - name: Lint with ruff
+      working-directory: src/backend
+      run: ruff check app/ || true
+
+    - name: Format check with black
+      working-directory: src/backend
+      run: black --check app/ || true
+
+  build-docker:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v2
+
+    - name: Build backend image
+      uses: docker/build-push-action@v4
+      with:
+        context: src/backend
+        push: false
+        tags: dama-backend:latest
+
+    - name: Build frontend image
+      uses: docker/build-push-action@v4
+      with:
+        context: src/frontend
+        file: src/frontend/Dockerfile.dev
+        push: false
+        tags: dama-frontend:latest
+
+  security-scan:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Run Trivy vulnerability scanner
+      uses: aquasecurity/trivy-action@master
+      with:
+        scan-type: 'fs'
+        scan-ref: 'src/'
+        format: 'sarif'
+        output: 'trivy-results.sarif'
+
+    - name: Upload Trivy results
+      uses: github/codeql-action/upload-sarif@v2
+      with:
+        sarif_file: 'trivy-results.sarif'

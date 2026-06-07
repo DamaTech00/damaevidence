@@ -6,11 +6,11 @@ import { api, type FullTextQueueItem } from "@/lib/api";
 import { FileText, Upload, CheckCircle, Clock, AlertCircle, Loader } from "lucide-react";
 
 const STATUS_META = {
-  not_uploaded: { label: "Sem PDF",       color: "rgba(var(--ink),0.25)", icon: <FileText size={13}/> },
-  pending:      { label: "Na fila",        color: "#FBBF24",                icon: <Clock size={13}/> },
-  processing:   { label: "Convertendo...", color: "#5B8FCF",                icon: <Loader size={13}/> },
-  done:         { label: "Pronto",         color: "#2E8B57",                icon: <CheckCircle size={13}/> },
-  failed:       { label: "Erro",           color: "#F87171",                icon: <AlertCircle size={13}/> },
+  not_uploaded: { label: "No PDF",         color: "rgba(var(--ink),0.25)", icon: <FileText size={13}/> },
+  pending:      { label: "Queued",         color: "#FBBF24",                icon: <Clock size={13}/> },
+  processing:   { label: "Converting...",  color: "#5B8FCF",                icon: <Loader size={13}/> },
+  done:         { label: "Ready",          color: "#2E8B57",                icon: <CheckCircle size={13}/> },
+  failed:       { label: "Error",          color: "#F87171",                icon: <AlertCircle size={13}/> },
 };
 
 export default function FullTextQueuePage() {
@@ -55,7 +55,7 @@ export default function FullTextQueuePage() {
       const updated = await api.fulltext.queue(projectId);
       setArticles(updated);
     } catch (err: any) {
-      alert("Erro ao fazer upload: " + err.message);
+      alert("Upload failed: " + err.message);
     } finally {
       setUploading(null);
     }
@@ -65,7 +65,7 @@ export default function FullTextQueuePage() {
     return (
       <div className="flex-1 flex items-center justify-center text-sm"
         style={{ color: "rgba(var(--ink),0.35)" }}>
-        Carregando...
+        Loading...
       </div>
     );
   }
@@ -79,7 +79,7 @@ export default function FullTextQueuePage() {
         <div className="flex-1">
           <div className="text-sm font-semibold">Full-Text Review</div>
           <div className="text-xs" style={{ color: "rgba(var(--ink),0.3)" }}>
-            {articles.filter((a) => a.fulltext_status === "done").length} / {articles.length} PDFs convertidos
+            {articles.filter((a) => a.fulltext_status === "done").length} / {articles.length} PDFs converted
           </div>
         </div>
       </div>
@@ -91,7 +91,7 @@ export default function FullTextQueuePage() {
               className="text-center py-20 rounded-lg text-sm"
               style={{ border: "1px dashed rgba(var(--ink),0.1)", color: "rgba(var(--ink),0.3)" }}
             >
-              Nenhum artigo incluído na triagem ainda.
+              No articles included in screening yet.
             </div>
           ) : (
             <div className="flex flex-col gap-2">
@@ -127,7 +127,7 @@ export default function FullTextQueuePage() {
                       <div className="text-xs mt-0.5 flex gap-2" style={{ color: "rgba(var(--ink),0.3)" }}>
                         {a.authors && <span>{a.authors}</span>}
                         {a.year && <span>· {a.year}</span>}
-                        {a.page_count && <span>· {a.page_count} págs.</span>}
+                        {a.page_count && <span>· {a.page_count} pp.</span>}
                       </div>
                     </div>
 
@@ -139,7 +139,7 @@ export default function FullTextQueuePage() {
                         color: meta.color,
                       }}
                     >
-                      {isUploading ? "Enviando..." : meta.label}
+                      {isUploading ? "Uploading..." : meta.label}
                     </span>
 
                     {/* Upload button */}
@@ -157,7 +157,7 @@ export default function FullTextQueuePage() {
 
                     {isDone && (
                       <span className="text-xs flex-shrink-0" style={{ color: "#5B8FCF" }}>
-                        Abrir →
+                        Open →
                       </span>
                     )}
                   </div>

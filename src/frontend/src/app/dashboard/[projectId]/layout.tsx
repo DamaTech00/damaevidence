@@ -28,7 +28,7 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
     return (
       <div className="h-full flex items-center justify-center text-sm"
         style={{ color: "rgba(var(--ink),0.35)" }}>
-        Carregando...
+        Loading...
       </div>
     );
   }

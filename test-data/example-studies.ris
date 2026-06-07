@@ -1,0 +1,191 @@
+TY  - JOUR
+ID  - 1
+T1  - Effects of exercise training on cardiovascular health in patients with type 2 diabetes: a systematic review and meta-analysis
+A1  - Smith J
+A1  - Johnson M
+A1  - Williams K
+AU  - Smith, J.; Johnson, M.; Williams, K.
+Y1  - 2023
+PY  - 2023
+N1  - This is a test article
+AB  - Background: Exercise is recommended for diabetes management, but evidence on specific cardiovascular outcomes is limited. Objective: To systematically review and meta-analyze effects of exercise training on cardiovascular outcomes in type 2 diabetes. Methods: We searched PubMed, Embase, and Cochrane through 2022 for randomized controlled trials. Results: 45 RCTs (n=3,241) showed exercise reduced systolic blood pressure by 5.2 mmHg (95% CI: -6.8 to -3.6) and improved HbA1c by 0.8% (95% CI: -1.1 to -0.5). Conclusion: Exercise training improves key cardiovascular risk factors in type 2 diabetes.
+JO  - Circulation
+VL  - 147
+IS  - 3
+SP  - 205
+EP  - 218
+DO  - 10.1161/CIR.0000000000001098
+PB  - American Heart Association
+SN  - 0009-7322
+ER  -
+
+TY  - JOUR
+ID  - 2
+T1  - Cognitive behavioral therapy for insomnia in cancer survivors: a randomized controlled trial
+A1  - Lee S
+A1  - Park J
+AU  - Lee, S.; Park, J.
+Y1  - 2023
+PY  - 2023
+AB  - Purpose: Sleep disturbance is common in cancer survivors but understudied. We evaluated CBT-I (cognitive behavioral therapy for insomnia) in this population. Methods: 120 cancer survivors with insomnia were randomized to CBT-I (n=60) or waitlist control (n=60). Primary outcome was insomnia severity index. Results: CBT-I significantly improved sleep (Cohen's d=1.2, p<0.001) with benefits sustained at 6-month follow-up. Conclusion: CBT-I is effective for cancer-related insomnia.
+JO  - Journal of Clinical Oncology
+VL  - 41
+IS  - 15
+SP  - 2847
+EP  - 2856
+DO  - 10.1200/JCO.22.02108
+PB  - American Society of Clinical Oncology
+SN  - 0732-183X
+ER  -
+
+TY  - JOUR
+ID  - 3
+T1  - Machine learning approaches for predicting acute kidney injury: a systematic review
+A1  - Chen X
+A1  - Kumar A
+A1  - Rodriguez M
+AU  - Chen, X.; Kumar, A.; Rodriguez, M.
+Y1  - 2023
+PY  - 2023
+AB  - Background: Acute kidney injury (AKI) is common and serious in hospitalized patients. Early prediction using machine learning could improve outcomes. Objective: To systematically review machine learning models for AKI prediction. Methods: MEDLINE and Scopus search through 2023 identified 34 studies. Results: Random forest and gradient boosting models showed highest accuracy (AUC 0.85-0.92). Most studies used single-center data with moderate risk of bias. Conclusion: Machine learning shows promise for AKI prediction but needs external validation.
+JO  - American Journal of Kidney Diseases
+VL  - 81
+IS  - 4
+SP  - 497
+EP  - 509
+DO  - 10.1053/j.ajkd.2022.10.009
+PB  - National Kidney Foundation
+SN  - 0272-6386
+ER  -
+
+TY  - JOUR
+ID  - 4
+T1  - Long-term outcomes of bariatric surgery in adolescents: the Teen-LABS study
+A1  - Inge T
+A1  - Courcoulas A
+A1  - Jenkins T
+AU  - Inge, T.; Courcoulas, A.; Jenkins, T.
+Y1  - 2022
+PY  - 2022
+AB  - Background: Long-term safety and efficacy of bariatric surgery in adolescents is unclear. Methods: Teen-LABS is a prospective cohort of 242 adolescents undergoing bariatric surgery. Here we report 5-year outcomes. Results: Weight loss was sustained (mean 29% weight loss at 5 years). Complication rate was 28% (mostly minor). Quality of life improved significantly. Bone health slightly declined. Conclusion: Bariatric surgery produces sustained weight loss in adolescents with acceptable safety profile.
+JO  - JAMA Pediatrics
+VL  - 176
+IS  - 7
+SP  - 656
+EP  - 666
+DO  - 10.1001/jamapediatrics.2022.0762
+PB  - American Medical Association
+SN  - 2168-6203
+ER  -
+
+TY  - JOUR
+ID  - 5
+T1  - Efficacy and safety of SGLT2 inhibitors in patients with heart failure and preserved ejection fraction: a meta-analysis of randomized controlled trials
+A1  - Wang Y
+A1  - Li Z
+AU  - Wang, Y.; Li, Z.
+Y1  - 2023
+PY  - 2023
+AB  - Background: SGLT2 inhibitors were recently shown to benefit patients with heart failure and preserved ejection fraction (HFpEF). Methods: We searched MEDLINE, Embase, and Cochrane databases for RCTs through June 2023. Results: 5 RCTs (n=6,824) showed SGLT2 inhibitors reduced cardiovascular death or HF hospitalization (HR 0.79, 95% CI 0.68-0.92). Hypotension was more common in SGLT2i group (OR 2.1). Conclusion: SGLT2 inhibitors reduce major cardiovascular events in HFpEF.
+JO  - European Journal of Heart Failure
+VL  - 25
+IS  - 6
+SP  - 904
+EP  - 912
+DO  - 10.1002/ejhf.2827
+PB  - European Society of Cardiology
+SN  - 1388-9842
+ER  -
+
+TY  - JOUR
+ID  - 6
+T1  - Virtual reality exposure therapy for social anxiety disorder: a randomized controlled trial
+A1  - Harris S
+A1  - Freeman D
+AU  - Harris, S.; Freeman, D.
+Y1  - 2023
+PY  - 2023
+AB  - Background: Social anxiety disorder is common but undertreated. Virtual reality exposure therapy (VRET) may be scalable and acceptable. Methods: 89 adults with social anxiety disorder were randomized to VRET (n=45) or cognitive behavioral therapy (n=44). Primary outcome was change in social anxiety symptom scale. Results: VRET and CBT showed similar improvements in anxiety symptoms (Cohen's d=0.8 for both, p<0.001). Dropout was lower in VRET (8% vs 18%). Conclusion: VRET is non-inferior to traditional CBT with better retention.
+JO  - The Lancet Psychiatry
+VL  - 10
+IS  - 2
+SP  - 121
+EP  - 131
+DO  - 10.1016/S2215-0366(22)00408-5
+PB  - Elsevier
+SN  - 2215-0374
+ER  -
+
+TY  - JOUR
+ID  - 7
+T1  - Influenza vaccination in older adults: correlates of acceptance and non-acceptance
+A1  - Brown R
+A1  - Winzenberg T
+AU  - Brown, R.; Winzenberg, T.
+Y1  - 2023
+PY  - 2023
+AB  - Background: Influenza vaccination uptake remains suboptimal in older adults despite effectiveness. Methods: Cross-sectional survey of 523 adults ≥65 years. Results: 71% had received influenza vaccine in the past year. Multivariate analysis identified independent correlates of vaccination: previous influenza infection (OR 2.3), healthcare worker advice (OR 2.8), and perceived vaccine benefit (OR 1.9). Barriers included perceived low risk (31%) and vaccine safety concerns (18%). Conclusion: Targeted interventions addressing risk perception and safety concerns could improve vaccination rates.
+JO  - Vaccine
+VL  - 41
+IS  - 5
+SP  - 1247
+EP  - 1254
+DO  - 10.1016/j.vaccine.2023.01.019
+PB  - Elsevier
+SN  - 0264-410X
+ER  -
+
+TY  - JOUR
+ID  - 8
+T1  - Telemedicine outcomes for management of hypertension: a systematic review and meta-analysis
+A1  - Davis L
+A1  - Patel V
+AU  - Davis, L.; Patel, V.
+Y1  - 2023
+PY  - 2023
+AB  - Background: Telemedicine is increasingly used for chronic disease management, but evidence on blood pressure control is mixed. Methods: MEDLINE, Embase, and CENTRAL search through 2022. 28 RCTs (n=3,847 patients) comparing telemedicine to usual care for hypertension. Results: Telemedicine was associated with improved systolic BP control (mean difference -3.8 mmHg, 95% CI -5.4 to -2.2) and higher medication adherence (OR 1.6). Results were stronger for intensive interventions. Conclusion: Telemedicine-based hypertension management produces modest improvements in BP control.
+JO  - Hypertension
+VL  - 81
+IS  - 4
+SP  - 503
+EP  - 513
+DO  - 10.1161/HYPERTENSIONAHA.122.20213
+PB  - American Heart Association
+SN  - 0194-911X
+ER  -
+
+TY  - JOUR
+ID  - 9
+T1  - Impact of mindfulness-based stress reduction on biomarkers of inflammation in healthy adults
+A1  - Martinez C
+A1  - Anderson K
+AU  - Martinez, C.; Anderson, K.
+Y1  - 2022
+PY  - 2022
+AB  - Background: Chronic inflammation is implicated in cardiovascular disease and other conditions. Mindfulness may modulate inflammatory responses. Methods: Randomized controlled trial of 120 healthy adults assigned to 8-week MBSR (n=60) or waitlist control (n=60). Inflammatory markers (IL-6, TNF-α, CRP) measured at baseline and 8 weeks. Results: MBSR reduced IL-6 by 18% (p=0.003) and TNF-α by 12% (p=0.02) compared to control. CRP unchanged. Conclusion: MBSR reduces selected inflammatory cytokines in healthy adults.
+JO  - Brain, Behavior, and Immunity
+VL  - 105
+SP  - 98
+EP  - 107
+DO  - 10.1016/j.bbi.2022.07.008
+PB  - Elsevier
+SN  - 0889-1591
+ER  -
+
+TY  - JOUR
+ID  - 10
+T1  - Diagnostic accuracy of point-of-care ultrasound for suspected acute appendicitis in the emergency department
+A1  - Thompson G
+A1  - Jones M
+AU  - Thompson, G.; Jones, M.
+Y1  - 2023
+PY  - 2023
+AB  - Background: Acute appendicitis diagnosis often requires CT imaging, but point-of-care ultrasound (POCUS) may be faster and reduce radiation. Methods: Prospective study of 287 ED patients with suspected appendicitis who underwent POCUS and CT. Sensitivity, specificity, and diagnostic utility compared. Results: POCUS sensitivity 89%, specificity 94%, compared to CT sensitivity 98%, specificity 99%. Time to diagnosis was 22 min with POCUS vs 67 min with CT. Conclusion: POCUS shows promising diagnostic accuracy for appendicitis with faster diagnosis.
+JO  - American Journal of Emergency Medicine
+VL  - 51
+SP  - 45
+EP  - 51
+DO  - 10.1016/j.ajem.2023.03.001
+PB  - Elsevier
+SN  - 0735-6757
+ER  -

@@ -41,7 +41,7 @@ export default function FullTextViewerPage() {
 
   const [activeHL, setActiveHL] = useState<string | null>(null);  // PICOTT key or null
   const [chat, setChat] = useState<ChatMessage[]>([
-    { role: "ai", text: "Olá! Posso responder perguntas sobre este artigo — metodologia, resultados, limitações, ou comparação com o protocolo PICOTT." },
+    { role: "ai", text: "Hi! I can answer questions about this article — methodology, results, limitations, or comparison with the PICOTT protocol." },
   ]);
   const [chatInput, setChatInput] = useState("");
   const [chatLoading, setChatLoading] = useState(false);
@@ -102,7 +102,7 @@ export default function FullTextViewerPage() {
       // Show success
       setChat((c) => [...c, {
         role: "ai",
-        text: `✓ Decisão registrada: **${decision === "include" ? "Incluído" : "Excluído"}**${exclReason ? ` — ${exclReason}` : ""}. Você pode navegar de volta para a lista.`,
+        text: `✓ Decision recorded: **${decision === "include" ? "Included" : "Excluded"}**${exclReason ? ` — ${exclReason}` : ""}. You can navigate back to the list.`,
       }]);
     } finally {
       setSubmitting(false);
@@ -128,7 +128,7 @@ export default function FullTextViewerPage() {
     return (
       <div className="flex-1 flex items-center justify-center text-sm"
         style={{ color: "rgba(var(--ink),0.35)" }}>
-        Carregando artigo...
+        Loading article...
       </div>
     );
   }
@@ -137,7 +137,7 @@ export default function FullTextViewerPage() {
     return (
       <div className="flex-1 flex items-center justify-center text-sm"
         style={{ color: "rgba(var(--ink),0.35)" }}>
-        PDF não encontrado. Faça o upload na lista.
+        PDF not found. Upload it from the list.
       </div>
     );
   }
@@ -160,14 +160,14 @@ export default function FullTextViewerPage() {
               className="text-sm font-semibold leading-snug mb-1"
               style={{ color: "rgba(var(--ink),0.9)" }}
             >
-              {article?.title ?? "Artigo"}
+              {article?.title ?? "Article"}
             </h1>
             <div className="text-xs flex flex-wrap gap-1" style={{ color: "rgba(var(--ink),0.3)" }}>
               {article?.authors && <span>{article.authors}</span>}
               {article?.year && <><span>·</span><span>{article.year}</span></>}
               {article?.journal && <><span>·</span><em style={{ color: "rgba(var(--ink),0.48)" }}>{article.journal}</em></>}
-              {doc.page_count && <><span>·</span><span>{doc.page_count} págs.</span></>}
-              {doc.image_count && doc.image_count > 0 && <><span>·</span><span>{doc.image_count} figuras</span></>}
+              {doc.page_count && <><span>·</span><span>{doc.page_count} pp.</span></>}
+              {doc.image_count && doc.image_count > 0 && <><span>·</span><span>{doc.image_count} figures</span></>}
             </div>
           </div>
 
@@ -198,7 +198,7 @@ export default function FullTextViewerPage() {
           >
             <RotateCcw size={14} className="animate-spin" style={{ color: "#5B8FCF" }} />
             <span style={{ color: "#5B8FCF" }}>
-              {doc.status === "pending" ? "Na fila para conversão..." : "Convertendo PDF — imagens e texto sendo extraídos..."}
+              {doc.status === "pending" ? "Queued for conversion..." : "Converting PDF — extracting images and text..."}
             </span>
           </div>
         )}
@@ -208,7 +208,7 @@ export default function FullTextViewerPage() {
             className="mx-5 mt-4 px-4 py-3 rounded text-sm"
             style={{ background: "rgba(248,113,113,0.1)", border: "1px solid rgba(248,113,113,0.3)", color: "#F87171" }}
           >
-            Falha na conversão: {doc.error_message ?? "erro desconhecido"}
+            Conversion failed: {doc.error_message ?? "unknown error"}
           </div>
         )}
 
@@ -230,7 +230,7 @@ export default function FullTextViewerPage() {
             className="text-xs font-semibold uppercase tracking-wider flex-shrink-0"
             style={{ color: "rgba(var(--ink),0.28)" }}
           >
-            Decisão full-text
+            Full-text decision
           </div>
 
           <button
@@ -241,7 +241,7 @@ export default function FullTextViewerPage() {
               color: "#2E8B57",
             }}
           >
-            <CheckCircle size={13} /> Incluir
+            <CheckCircle size={13} /> Include
           </button>
 
           <button
@@ -252,7 +252,7 @@ export default function FullTextViewerPage() {
               color: "#F87171",
             }}
           >
-            <XCircle size={13} /> Excluir
+            <XCircle size={13} /> Exclude
           </button>
 
           {decision === "exclude" && (
@@ -266,7 +266,7 @@ export default function FullTextViewerPage() {
                 border: "1px solid rgba(var(--ink),0.1)",
               }}
             >
-              <option value="">Motivo...</option>
+              <option value="">Reason...</option>
               {EXCLUSION_REASONS.map((r) => <option key={r} value={r}>{r}</option>)}
             </select>
           )}
@@ -277,7 +277,7 @@ export default function FullTextViewerPage() {
             className="ml-auto px-4 py-1.5 rounded text-xs font-semibold transition-all disabled:opacity-30"
             style={{ background: "rgba(46,95,163,0.2)", color: "#5B8FCF" }}
           >
-            {submitting ? "Salvando..." : "Confirmar →"}
+            {submitting ? "Saving..." : "Confirm →"}
           </button>
         </div>
       </div>
@@ -304,7 +304,7 @@ export default function FullTextViewerPage() {
           </div>
           <div>
             <div className="text-xs font-semibold" style={{ color: "#5B8FCF" }}>Dama ✦</div>
-            <div className="text-[10px]" style={{ color: "rgba(var(--ink),0.3)" }}>Pergunte sobre o artigo</div>
+            <div className="text-[10px]" style={{ color: "rgba(var(--ink),0.3)" }}>Ask about the article</div>
           </div>
         </div>
 
@@ -337,7 +337,7 @@ export default function FullTextViewerPage() {
             <div className="flex gap-2">
               <div className="w-6 h-6 rounded-full bg-blue-700 flex items-center justify-center text-xs text-white">✦</div>
               <div className="px-2.5 py-2 rounded-lg text-xs" style={{ background: "rgba(var(--ink),0.06)", color: "rgba(var(--ink),0.4)" }}>
-                Analisando...
+                Analyzing...
               </div>
             </div>
           )}
@@ -348,12 +348,12 @@ export default function FullTextViewerPage() {
         <div className="px-3 py-2 flex-shrink-0" style={{ borderTop: "1px solid rgba(var(--ink),0.05)" }}>
           <div className="text-[9px] font-semibold uppercase tracking-wider mb-1.5"
             style={{ color: "rgba(var(--ink),0.22)" }}>
-            Sugestões
+            Suggestions
           </div>
           {[
-            "Qual o tamanho amostral?",
-            "Quais foram os desfechos primários?",
-            "O estudo tem risco de viés?",
+            "What is the sample size?",
+            "What were the primary outcomes?",
+            "Does the study have risk of bias?",
           ].map((q) => (
             <button
               key={q}
@@ -380,7 +380,7 @@ export default function FullTextViewerPage() {
             value={chatInput}
             onChange={(e) => setChatInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); } }}
-            placeholder="Pergunte sobre o artigo..."
+            placeholder="Ask about the article..."
             rows={2}
             className="flex-1 text-xs rounded px-2.5 py-2 resize-none outline-none"
             style={{
@@ -464,20 +464,20 @@ function MarkdownContent({
 // ── AI stub responses ─────────────────────────────────────────────────────────
 function generateAiResponse(question: string, article: Article | null): string {
   const q = question.toLowerCase();
-  const title = article?.title ?? "este artigo";
+  const title = article?.title ?? "this article";
 
-  if (q.includes("amostral") || q.includes("participantes") || q.includes("n=") || q.includes("pacientes")) {
-    return `Com base no título e resumo de **${title.slice(0, 60)}...**, o tamanho amostral reportado é extraído automaticamente durante a fase de extração de dados. Verifique o campo "N total" na ficha de extração.`;
+  if (q.includes("sample size") || q.includes("sample") || q.includes("participants") || q.includes("n=") || q.includes("patients")) {
+    return `Based on the title and abstract of **${title.slice(0, 60)}...**, the reported sample size is extracted automatically during the data extraction phase. Check the "Total N" field in the extraction form.`;
   }
-  if (q.includes("desfecho") || q.includes("outcome") || q.includes("resultado")) {
-    return `Os desfechos do estudo serão mapeados automaticamente pela IA durante a extração PICOTT. O desfecho primário (O do PICOTT) pode estar descrito na seção de Métodos ou Objetivos do artigo.`;
+  if (q.includes("outcome") || q.includes("result")) {
+    return `The study's outcomes will be mapped automatically by the AI during PICOTT extraction. The primary outcome (the O in PICOTT) may be described in the Methods or Objectives section of the article.`;
   }
-  if (q.includes("risco de vi") || q.includes("bias") || q.includes("rob")) {
-    return `A avaliação de risco de viés (RoB-2) será realizada na fase de extração de dados. Posso fazer um pré-preenchimento automático quando você abrir a ficha de extração deste artigo. Os domínios avaliados são: aleatorização, desvios das intervenções, dados faltantes, mensuração e seleção do resultado.`;
+  if (q.includes("risk of bias") || q.includes("bias") || q.includes("rob")) {
+    return `The risk-of-bias assessment (RoB-2) will be performed during the data extraction phase. I can pre-fill it automatically when you open this article's extraction form. The domains assessed are: randomization, deviations from intended interventions, missing data, measurement, and selection of the reported result.`;
   }
-  if (q.includes("metodol") || q.includes("design") || q.includes("tipo de estudo")) {
-    return `O desenho do estudo pode ser identificado no título/resumo. Para este artigo, verifique se é RCT, coorte ou outro design — isso será preenchido na extração. O campo "Study design" no template já inclui as opções padrão.`;
+  if (q.includes("methodolog") || q.includes("design") || q.includes("study type")) {
+    return `The study design can be identified from the title/abstract. For this article, check whether it is an RCT, cohort, or another design — this will be filled in during extraction. The "Study design" field in the template already includes the standard options.`;
   }
 
-  return `Boa pergunta sobre **${title.slice(0, 50)}...**. Para uma resposta precisa, adicione a **ANTHROPIC_API_KEY** no .env do backend — assim posso analisar o texto completo do artigo e responder com base no conteúdo real do PDF.`;
+  return `Good question about **${title.slice(0, 50)}...**. For a precise answer, add the **ANTHROPIC_API_KEY** to the backend .env — then I can analyze the article's full text and answer based on the real content of the PDF.`;
 }

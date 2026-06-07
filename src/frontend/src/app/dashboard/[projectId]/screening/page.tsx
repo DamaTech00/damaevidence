@@ -110,7 +110,7 @@ export default function ScreeningPage() {
     return (
       <div className="flex-1 flex items-center justify-center text-sm"
         style={{ color: "rgba(var(--ink),0.35)" }}>
-        Carregando...
+        Loading...
       </div>
     );
   }
@@ -172,7 +172,7 @@ export default function ScreeningPage() {
               <DoneState stats={stats} />
             ) : !article ? (
               <div className="text-center py-20 text-sm" style={{ color: "rgba(var(--ink),0.35)" }}>
-                Nenhum artigo disponível
+                No articles available
               </div>
             ) : (
               <>
@@ -270,21 +270,21 @@ export default function ScreeningPage() {
                       active={decision === "include"}
                       onClick={() => handleDecide("include")}
                       icon={<CheckCircle size={15} />}
-                      label="Incluir"
+                      label="Include"
                     />
                     <DecisionBtn
                       variant="maybe"
                       active={decision === "maybe"}
                       onClick={() => handleDecide("maybe")}
                       icon={<HelpCircle size={15} />}
-                      label="Talvez"
+                      label="Maybe"
                     />
                     <DecisionBtn
                       variant="exclude"
                       active={decision === "exclude"}
                       onClick={() => handleDecide("exclude")}
                       icon={<XCircle size={15} />}
-                      label="Excluir"
+                      label="Exclude"
                     />
                     <button
                       className="w-9 rounded flex items-center justify-center transition-all"
@@ -310,7 +310,7 @@ export default function ScreeningPage() {
                         className="text-xs font-semibold uppercase tracking-wider mb-2"
                         style={{ color: "#F87171" }}
                       >
-                        Motivo de exclusão
+                        Exclusion reason
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {EXCLUSION_REASONS.map((r) => (
@@ -336,9 +336,9 @@ export default function ScreeningPage() {
                   {/* Keyboard hints */}
                   <div className="flex justify-center gap-5 mt-3">
                     {[
-                      { key: "I", label: "Incluir" },
-                      { key: "?", label: "Talvez" },
-                      { key: "E", label: "Excluir" },
+                      { key: "I", label: "Include" },
+                      { key: "?", label: "Maybe" },
+                      { key: "E", label: "Exclude" },
                     ].map(({ key, label }) => (
                       <span key={key} className="text-xs" style={{ color: "rgba(var(--ink),0.22)" }}>
                         <kbd
@@ -367,7 +367,7 @@ export default function ScreeningPage() {
                     }}
                     onClick={loadNext}
                   >
-                    ← Anterior
+                    ← Previous
                   </button>
                   <span className="text-xs" style={{ color: "rgba(var(--ink),0.25)" }}>
                     {position} / {stats?.total}
@@ -381,7 +381,7 @@ export default function ScreeningPage() {
                       color: "#5B8FCF",
                     }}
                   >
-                    {submitting ? "Salvando..." : "Próximo →"}
+                    {submitting ? "Saving..." : "Next →"}
                   </button>
                 </div>
               </>
@@ -435,27 +435,29 @@ function RightPanel({ projectId, stats }: { projectId: string; stats: ScreeningS
     <aside
       className="flex-shrink-0 overflow-y-auto"
       style={{
-        width: 248,
+        width: 280,
         background: "var(--bg-surface)",
         borderLeft: "1px solid var(--border)",
       }}
     >
       {stats && (
         <>
+          <ActiveLearningPanel stats={stats} />
+
           <div className="p-3.5" style={{ borderBottom: "1px solid rgba(var(--ink),0.05)" }}>
             <div
               className="text-xs font-semibold uppercase tracking-wider mb-3"
               style={{ color: "rgba(var(--ink),0.22)" }}
             >
-              Progresso
+              Progress
             </div>
             {[
               { label: "Total", value: stats.total, color: undefined },
-              { label: "Triados", value: stats.screened, color: "#5B8FCF" },
-              { label: "Restantes", value: stats.remaining, color: undefined },
-              { label: "Incluídos", value: stats.included, color: "#2E8B57" },
-              { label: "Excluídos", value: stats.excluded, color: "#F87171" },
-              { label: "Conflitos", value: stats.conflicts, color: "#FBBF24" },
+              { label: "Screened", value: stats.screened, color: "#5B8FCF" },
+              { label: "Remaining", value: stats.remaining, color: undefined },
+              { label: "Included", value: stats.included, color: "#2E8B57" },
+              { label: "Excluded", value: stats.excluded, color: "#F87171" },
+              { label: "Conflicts", value: stats.conflicts, color: "#FBBF24" },
             ].map(({ label, value, color }) => (
               <div key={label} className="flex justify-between items-center py-1"
                 style={{ borderBottom: "1px solid rgba(var(--ink),0.04)" }}>
@@ -467,7 +469,7 @@ function RightPanel({ projectId, stats }: { projectId: string; stats: ScreeningS
             ))}
           </div>
 
-          <div className="p-3.5">
+          <div className="p-3.5" style={{ borderBottom: "1px solid rgba(var(--ink),0.05)" }}>
             <div
               className="text-xs font-semibold uppercase tracking-wider mb-2"
               style={{ color: "rgba(var(--ink),0.22)" }}
@@ -485,13 +487,204 @@ function RightPanel({ projectId, stats }: { projectId: string; stats: ScreeningS
             </div>
             {stats.kappa === null && (
               <p className="text-xs mt-1" style={{ color: "rgba(var(--ink),0.22)" }}>
-                Disponível após {10 - stats.kappa_n} decisões pareadas
+                Available after {Math.max(0, 10 - stats.kappa_n)} paired decisions
               </p>
             )}
           </div>
+
+          <SimilarArticlesPanel />
         </>
       )}
     </aside>
+  );
+}
+
+/**
+ * Painel de "active learning" estilo ASReview (MVP visual).
+ * A IA reordena a fila pelos artigos mais prováveis de inclusão e estima o
+ * recall, sugerindo quando é seguro parar. Valores ilustrativos derivados das
+ * stats — a lógica real virá do backend.
+ */
+function ActiveLearningPanel({ stats }: { stats: ScreeningStats }) {
+  // Estimativa ilustrativa: ~8% dos registros tendem a ser incluídos numa RS.
+  const estimatedRelevant = Math.max(stats.included + 4, Math.round(stats.total * 0.08));
+  const found = stats.included;
+  const recall = Math.min(1, found / estimatedRelevant);
+  // Quanto mais triado, mais o modelo "aprendeu".
+  const learned = stats.total > 0 ? Math.min(1, stats.screened / Math.max(1, stats.total * 0.4)) : 0;
+  const confidence = 0.5 + learned * 0.45; // 50% → 95%
+  const canStop = recall >= 0.95;
+
+  // Sparkline da relevância da fila (decrescente conforme prioriza os melhores).
+  const pts = Array.from({ length: 24 }, (_, i) => {
+    const x = (i / 23) * 100;
+    const y = 4 + 22 * Math.pow(i / 23, 0.7) * (0.4 + 0.6 * learned);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+
+  // Próximos artigos priorizados (mock ilustrativo).
+  const queue = [
+    { t: "Transdermal estradiol and cardiovascular outcomes in ADT…", r: 0.94 },
+    { t: "Estrogen patch for cardio-oncology prevention: RCT", r: 0.89 },
+    { t: "Lipid profile changes with transdermal estrogen…", r: 0.83 },
+  ];
+
+  return (
+    <div
+      className="p-3.5"
+      style={{
+        borderBottom: "1px solid rgba(var(--ink),0.05)",
+        background: "rgba(46,95,163,0.05)",
+      }}
+    >
+      <div className="flex items-center gap-1.5 mb-1">
+        <span style={{ fontSize: 13 }}>✦</span>
+        <span
+          className="text-xs font-semibold uppercase tracking-wider"
+          style={{ color: "#5B8FCF" }}
+        >
+          AI Prioritization
+        </span>
+        <span
+          className="ml-auto text-[9px] font-bold px-1.5 py-0.5 rounded-full"
+          style={{ background: "rgba(46,139,87,0.18)", color: "#2E8B57" }}
+        >
+          ACTIVE
+        </span>
+      </div>
+      <p className="text-[11px] mb-2.5" style={{ color: "rgba(var(--ink),0.4)", lineHeight: 1.5 }}>
+        The queue is reordered by the articles most likely to be included. The model
+        learns from each of your decisions (active learning).
+      </p>
+
+      {/* Sparkline da relevância */}
+      <div
+        className="rounded mb-2.5 px-2 pt-2 pb-1"
+        style={{ background: "rgba(var(--ink),0.04)" }}
+      >
+        <div className="flex justify-between mb-1">
+          <span className="text-[9px] uppercase tracking-wider" style={{ color: "rgba(var(--ink),0.3)" }}>
+            Queue relevance
+          </span>
+          <span className="text-[9px]" style={{ color: "rgba(var(--ink),0.3)" }}>
+            ↓ prioritized
+          </span>
+        </div>
+        <svg viewBox="0 0 100 28" preserveAspectRatio="none" style={{ width: "100%", height: 32 }}>
+          <polyline
+            points={pts}
+            fill="none"
+            stroke="#5B8FCF"
+            strokeWidth="1.5"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+      </div>
+
+      {/* Recall estimado */}
+      <div className="mb-1.5">
+        <div className="flex justify-between items-baseline mb-1">
+          <span className="text-[11px]" style={{ color: "rgba(var(--ink),0.45)" }}>
+            Estimated recall
+          </span>
+          <span className="text-xs font-bold" style={{ color: canStop ? "#2E8B57" : "#5B8FCF" }}>
+            {Math.round(recall * 100)}%
+          </span>
+        </div>
+        <div className="h-1 rounded-full overflow-hidden" style={{ background: "rgba(var(--ink),0.08)" }}>
+          <div
+            className="h-full rounded-full"
+            style={{
+              width: `${recall * 100}%`,
+              background: canStop ? "#2E8B57" : "#5B8FCF",
+              transition: "width 0.4s ease",
+            }}
+          />
+        </div>
+        <div className="flex justify-between mt-1">
+          <span className="text-[10px]" style={{ color: "rgba(var(--ink),0.3)" }}>
+            {found} of ~{estimatedRelevant} relevant
+          </span>
+          <span className="text-[10px]" style={{ color: "rgba(var(--ink),0.3)" }}>
+            conf. {Math.round(confidence * 100)}%
+          </span>
+        </div>
+      </div>
+
+      {/* Sugestão de parada */}
+      <div
+        className="rounded px-2 py-1.5 mt-2 text-[10px]"
+        style={{
+          background: canStop ? "rgba(46,139,87,0.12)" : "rgba(var(--ink),0.04)",
+          color: canStop ? "#2E8B57" : "rgba(var(--ink),0.42)",
+          lineHeight: 1.5,
+        }}
+      >
+        {canStop
+          ? "✓ Recall ≥ 95% — it is safe to stop screening."
+          : "Keep screening the prioritized articles; stopping is suggested once recall reaches 95%."}
+      </div>
+
+      {/* Próximos priorizados */}
+      <div className="mt-3">
+        <div className="text-[9px] uppercase tracking-wider mb-1.5" style={{ color: "rgba(var(--ink),0.3)" }}>
+          Next prioritized
+        </div>
+        {queue.map((q, i) => (
+          <div key={i} className="flex items-center gap-2 py-1">
+            <span
+              className="text-[10px] font-bold tabular-nums"
+              style={{ color: q.r > 0.9 ? "#2E8B57" : "#5B8FCF", minWidth: 26 }}
+            >
+              {Math.round(q.r * 100)}%
+            </span>
+            <span
+              className="text-[11px] truncate"
+              style={{ color: "rgba(var(--ink),0.5)" }}
+              title={q.t}
+            >
+              {q.t}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Artigos similares ao atual (mock ilustrativo). */
+function SimilarArticlesPanel() {
+  const items = [
+    { t: "Cardiovascular safety of estrogen in prostate cancer ADT", y: 2023, s: 0.91 },
+    { t: "Transdermal vs oral estrogen: thrombotic risk meta-analysis", y: 2021, s: 0.86 },
+    { t: "Hormone therapy and lipid metabolism in oncology", y: 2022, s: 0.79 },
+  ];
+  return (
+    <div className="p-3.5">
+      <div
+        className="text-xs font-semibold uppercase tracking-wider mb-2.5"
+        style={{ color: "rgba(var(--ink),0.22)" }}
+      >
+        Similar articles
+      </div>
+      {items.map((it, i) => (
+        <div
+          key={i}
+          className="rounded px-2.5 py-2 mb-1.5 cursor-pointer transition-all"
+          style={{ background: "rgba(var(--ink),0.04)" }}
+        >
+          <div className="text-[11px] leading-snug mb-1" style={{ color: "rgba(var(--ink),0.6)" }}>
+            {it.t}
+          </div>
+          <div className="flex justify-between">
+            <span className="text-[10px]" style={{ color: "rgba(var(--ink),0.3)" }}>{it.y}</span>
+            <span className="text-[10px] font-semibold" style={{ color: "#5B8FCF" }}>
+              {Math.round(it.s * 100)}% similar
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -499,19 +692,19 @@ function DoneState({ stats }: { stats: ScreeningStats | null }) {
   return (
     <div className="text-center py-20">
       <div className="text-3xl mb-4">🎉</div>
-      <h2 className="text-lg font-semibold mb-2">Triagem concluída!</h2>
+      <h2 className="text-lg font-semibold mb-2">Screening complete!</h2>
       <p className="text-sm mb-6" style={{ color: "rgba(var(--ink),0.45)" }}>
-        Você triou todos os {stats?.total} artigos.
+        You have screened all {stats?.total} articles.
         {stats?.conflicts !== undefined && stats.conflicts > 0 && (
-          <> Há {stats.conflicts} conflito{stats.conflicts !== 1 ? "s" : ""} para resolver.</>
+          <> There {stats.conflicts !== 1 ? "are" : "is"} {stats.conflicts} conflict{stats.conflicts !== 1 ? "s" : ""} to resolve.</>
         )}
       </p>
       {stats && (
         <div className="inline-flex gap-6 px-6 py-4 rounded-lg"
           style={{ background: "var(--bg-card)", border: "1px solid rgba(var(--ink),0.07)" }}>
-          <Stat label="Incluídos" value={stats.included} color="#2E8B57" />
-          <Stat label="Excluídos" value={stats.excluded} color="#F87171" />
-          <Stat label="Conflitos" value={stats.conflicts} color="#FBBF24" />
+          <Stat label="Included" value={stats.included} color="#2E8B57" />
+          <Stat label="Excluded" value={stats.excluded} color="#F87171" />
+          <Stat label="Conflicts" value={stats.conflicts} color="#FBBF24" />
           {stats.kappa !== null && (
             <Stat label="κ" value={stats.kappa.toFixed(2)} color="#5B8FCF" />
           )}

@@ -16,9 +16,9 @@ const EXCLUSION_REASONS = [
 ];
 
 const DECISION_LABELS: Record<DecisionValue, { label: string; color: string; icon: React.ReactNode }> = {
-  include: { label: "Incluir",  color: "#2E8B57", icon: <CheckCircle size={14} /> },
-  maybe:   { label: "Talvez",   color: "#FBBF24", icon: <HelpCircle size={14} /> },
-  exclude: { label: "Excluir",  color: "#F87171", icon: <XCircle size={14} /> },
+  include: { label: "Include",  color: "#2E8B57", icon: <CheckCircle size={14} /> },
+  maybe:   { label: "Maybe",    color: "#FBBF24", icon: <HelpCircle size={14} /> },
+  exclude: { label: "Exclude",  color: "#F87171", icon: <XCircle size={14} /> },
 };
 
 export default function ConflictsPage() {
@@ -42,7 +42,7 @@ export default function ConflictsPage() {
     return (
       <div className="flex-1 flex items-center justify-center text-sm"
         style={{ color: "rgba(var(--ink),0.35)" }}>
-        Carregando conflitos...
+        Loading conflicts...
       </div>
     );
   }
@@ -55,16 +55,16 @@ export default function ConflictsPage() {
         style={{ background: "var(--bg-base)", borderBottom: "1px solid var(--border)" }}
       >
         <div className="flex-1">
-          <div className="text-sm font-semibold tracking-tight">Resolução de Conflitos</div>
+          <div className="text-sm font-semibold tracking-tight">Conflict Resolution</div>
           <div className="text-xs" style={{ color: "rgba(var(--ink),0.3)" }}>
-            Blind levantado · visão lado a lado
+            Blind lifted · side-by-side view
           </div>
         </div>
         <span
           className="text-xs font-semibold px-2.5 py-1 rounded-full"
           style={{ background: "rgba(251,191,36,0.15)", color: "#FBBF24" }}
         >
-          {conflicts.length} pendente{conflicts.length !== 1 ? "s" : ""}
+          {conflicts.length} pending
         </span>
       </div>
 
@@ -80,7 +80,7 @@ export default function ConflictsPage() {
                 color: "rgba(var(--ink),0.3)",
               }}
             >
-              🎉 Nenhum conflito pendente!
+              🎉 No pending conflicts!
             </div>
           ) : (
             conflicts.map((conflict) => (
@@ -125,7 +125,7 @@ function ConflictCard({
       const r = await api.conflicts.aiAnalysis(projectId, article.id);
       setAiText(r.analysis);
     } catch (e: any) {
-      setAiText("Erro ao carregar análise da IA: " + e.message);
+      setAiText("Failed to load AI analysis: " + e.message);
     } finally {
       setAiLoading(false);
     }
@@ -143,7 +143,7 @@ function ConflictCard({
       setResolved(true);
       setTimeout(onResolved, 600);
     } catch (e: any) {
-      alert("Erro: " + e.message);
+      alert("Error: " + e.message);
     } finally {
       setSubmitting(false);
     }
@@ -160,7 +160,7 @@ function ConflictCard({
         }}
       >
         <CheckCircle size={14} />
-        Conflito resolvido — {article.title.slice(0, 60)}…
+        Conflict resolved — {article.title.slice(0, 60)}…
       </div>
     );
   }
@@ -183,7 +183,7 @@ function ConflictCard({
           className="text-[10px] font-bold uppercase tracking-wider mb-2 inline-block px-2 py-0.5 rounded"
           style={{ background: "rgba(251,191,36,0.14)", color: "#FBBF24" }}
         >
-          Conflito
+          Conflict
         </div>
         <h3
           className="text-sm font-semibold leading-relaxed mb-1"
@@ -264,7 +264,7 @@ function ConflictCard({
         >
           <Sparkles size={13} style={{ color: "#5B8FCF" }} />
           <span className="text-xs font-semibold flex-1" style={{ color: "#5B8FCF" }}>
-            Análise IA — por que divergiram?
+            AI analysis — why did they diverge?
           </span>
           {expanded
             ? <ChevronUp size={13} style={{ color: "#5B8FCF" }} />
@@ -275,7 +275,7 @@ function ConflictCard({
           <div className="px-3 pb-3">
             {aiLoading ? (
               <div className="text-xs" style={{ color: "rgba(var(--ink),0.35)" }}>
-                Analisando...
+                Analyzing...
               </div>
             ) : aiText ? (
               <p className="text-xs leading-relaxed" style={{ color: "rgba(var(--ink),0.6)" }}>
@@ -293,7 +293,7 @@ function ConflictCard({
       >
         <div className="text-xs font-semibold uppercase tracking-wider mb-2"
           style={{ color: "rgba(var(--ink),0.25)" }}>
-          Arbitrar
+          Arbitrate
         </div>
         <div className="flex gap-2 mb-2">
           {(["include", "maybe", "exclude"] as DecisionValue[]).map((d) => {
@@ -343,7 +343,7 @@ function ConflictCard({
           className="w-full py-2 rounded text-xs font-semibold transition-all disabled:opacity-30"
           style={{ background: "rgba(46,95,163,0.2)", color: "#5B8FCF" }}
         >
-          {submitting ? "Salvando..." : "Confirmar arbitragem"}
+          {submitting ? "Saving..." : "Confirm arbitration"}
         </button>
       </div>
     </div>

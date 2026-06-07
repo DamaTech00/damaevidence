@@ -158,9 +158,9 @@ export default function Gate({ children }: { children: React.ReactNode }) {
             lineHeight: 1.5,
           }}
         >
-          Demonstração privada.
+          Private demo.
           <br />
-          Digite a senha de acesso para continuar.
+          Enter the access password to continue.
         </p>
 
         <input
@@ -171,7 +171,7 @@ export default function Gate({ children }: { children: React.ReactNode }) {
             setValue(e.target.value);
             setError(false);
           }}
-          placeholder="Senha"
+          placeholder="Password"
           style={{
             width: "100%",
             padding: "12px 14px",
@@ -189,7 +189,7 @@ export default function Gate({ children }: { children: React.ReactNode }) {
 
         {error && (
           <p style={{ color: "#F87171", fontSize: 12.5, margin: "0 0 14px" }}>
-            Senha incorreta. Tente novamente.
+            Incorrect password. Try again.
           </p>
         )}
 
@@ -209,7 +209,7 @@ export default function Gate({ children }: { children: React.ReactNode }) {
             transition: "background 0.15s ease",
           }}
         >
-          {busy ? "Verificando…" : "Entrar"}
+          {busy ? "Verifying…" : "Sign in"}
         </button>
 
         <p
@@ -220,7 +220,7 @@ export default function Gate({ children }: { children: React.ReactNode }) {
             marginTop: 18,
           }}
         >
-          © 2026 Fernanda Damasceno de Souza · Confidencial
+          © 2026 Fernanda Damasceno de Souza · Confidential
         </p>
       </form>
     </div>

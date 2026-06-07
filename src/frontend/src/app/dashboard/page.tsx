@@ -41,7 +41,7 @@ export default function DashboardPage() {
     return (
       <div className="h-full flex items-center justify-center text-sm"
         style={{ color: "rgba(var(--ink),0.35)" }}>
-        Carregando...
+        Loading...
       </div>
     );
   }
@@ -53,10 +53,10 @@ export default function DashboardPage() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-xl font-bold tracking-tight">
-              Olá, {user?.name.split(" ")[0]} 👋
+              Hi, {user?.name.split(" ")[0]} 👋
             </h1>
             <p className="text-sm mt-1" style={{ color: "rgba(var(--ink),0.38)" }}>
-              Suas revisões sistemáticas
+              Your systematic reviews
             </p>
           </div>
         </div>
@@ -66,7 +66,7 @@ export default function DashboardPage() {
           <input
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            placeholder="Nome do novo projeto..."
+            placeholder="New project name..."
             className="flex-1 px-3 py-2 rounded-lg text-sm outline-none"
             style={{
               background: "rgba(var(--ink),0.07)",
@@ -80,7 +80,7 @@ export default function DashboardPage() {
             className="px-4 py-2 rounded-lg text-sm font-semibold transition-all disabled:opacity-40"
             style={{ background: "#244E86", color: "#fff" }}
           >
-            {creating ? "Criando..." : "+ Criar"}
+            {creating ? "Creating..." : "+ Create"}
           </button>
         </form>
 
@@ -93,7 +93,7 @@ export default function DashboardPage() {
               color: "rgba(var(--ink),0.28)",
             }}
           >
-            Nenhum projeto ainda. Crie o primeiro acima.
+            No projects yet. Create your first one above.
           </div>
         ) : (
           <div className="flex flex-col gap-3">
@@ -117,7 +117,7 @@ export default function DashboardPage() {
                   <div>
                     <div className="font-semibold text-sm mb-1">{p.name}</div>
                     <div className="text-xs" style={{ color: "rgba(var(--ink),0.35)" }}>
-                      {p.article_count} artigos · fase: {p.phase}
+                      {p.article_count} articles · phase: {p.phase}
                     </div>
                   </div>
                   <span
@@ -127,7 +127,7 @@ export default function DashboardPage() {
                       color: "#5B8FCF",
                     }}
                   >
-                    {p.member_count} membro{p.member_count !== 1 ? "s" : ""}
+                    {p.member_count} member{p.member_count !== 1 ? "s" : ""}
                   </span>
                 </div>
               </button>

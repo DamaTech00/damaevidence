@@ -11,8 +11,8 @@ import type { ReactNode } from "react";
 type Phase = "mvp" | "fase2";
 
 const PHASE_META: Record<Phase, { label: string; color: string; bg: string }> = {
-  mvp:   { label: "Parte do MVP · tela em construção", color: "#2E8B57", bg: "rgba(46,139,87,0.12)" },
-  fase2: { label: "Roadmap · Fase 2",                  color: "#FBBF24", bg: "rgba(251,191,36,0.12)" },
+  mvp:   { label: "Part of the MVP · screen in progress", color: "#2E8B57", bg: "rgba(46,139,87,0.12)" },
+  fase2: { label: "Roadmap · Phase 2",                    color: "#FBBF24", bg: "rgba(251,191,36,0.12)" },
 };
 
 export function ModulePreview({
@@ -92,7 +92,7 @@ export function ModulePreview({
           className="text-xs font-semibold uppercase tracking-wider mb-3"
           style={{ color: "rgba(var(--ink),0.3)" }}
         >
-          Como vai funcionar
+          How it will work
         </div>
         <ul className="flex flex-col gap-2 mb-8">
           {features.map((f) => (
@@ -121,9 +121,9 @@ export function ModulePreview({
             color: "rgba(var(--ink),0.42)",
           }}
         >
-          Esta é uma <strong style={{ color: "#5B8FCF" }}>prévia</strong> do módulo — faz parte do
-          roadmap do Dama Evidence. A pré-visualização mostra o que ele vai fazer no fluxo completo
-          da revisão sistemática.
+          This is a <strong style={{ color: "#5B8FCF" }}>preview</strong> of the module — part of the
+          Dama Evidence roadmap. The preview shows what it will do within the full
+          systematic review workflow.
         </div>
       </div>
     </div>
