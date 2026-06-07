@@ -1,0 +1,26 @@
+Dama Evidence — Prova de Autoria
+=================================
+
+Autora: Fernanda Damasceno de Souza
+Email: fer.damas96@gmail.com
+GitHub: https://github.com/ferdamas96/damaevidence
+
+Data do carimbo: 2026-06-07
+
+Commit HEAD (master): 578e5ece2322c1d53024ce06331e3075bbbc493a
+URL do commit: https://github.com/ferdamas96/damaevidence/commit/578e5ece2322c1d53024ce06331e3075bbbc493a
+
+Descrição do projeto:
+Dama Evidence é uma plataforma proprietária de síntese de evidências para
+revisões sistemáticas com IA integrada. Desenvolvida integralmente por
+Fernanda Damasceno de Souza a partir de 2024.
+
+Licença: Proprietária — Todos os direitos reservados.
+NÃO é software de código aberto. Nenhuma parte pode ser copiada,
+distribuída ou utilizada sem autorização expressa da autora.
+
+Stack: FastAPI (Python) + Next.js + PostgreSQL + Claude API (Anthropic)
+
+Este arquivo foi submetido ao serviço OpenTimestamps (opentimestamps.org)
+para ancoragem na blockchain do Bitcoin, gerando prova criptográfica de
+que este código existia na data acima.
