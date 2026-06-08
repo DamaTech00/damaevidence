@@ -70,16 +70,16 @@ export const DEMO_PROJECT: Project = {
 // ── Screening stats ─────────────────────────────────────────────────────────
 export const DEMO_STATS: ScreeningStats = {
   project_id: PROJECT_ID,
-  total: 744,
-  screened: 720,
-  remaining: 24,
-  included: 53,
-  excluded: 667,
+  total: 229,
+  screened: 220,
+  remaining: 9,
+  included: 14,
+  excluded: 206,
   conflicts: 2,
-  my_screened: 720,
+  my_screened: 220,
   kappa: 0.82,
-  kappa_n: 180,
-  pace: 41,
+  kappa_n: 120,
+  pace: 38,
   blind_active: true,
 };
 
@@ -318,49 +318,50 @@ function fullDoc(articleId: string): FullTextDoc {
 }
 
 // ── PRISMA ──────────────────────────────────────────────────────────────────
+// NOTE: included studies, databases, and n are REAL (as submitted, 81º CBC/WCC
+// 2026; PROSPERO CRD420261381840). The upstream search-yield counts are
+// ILLUSTRATIVE (kept internally consistent) pending the final search export.
 const PRISMA_FLOW: PrismaFlow = {
   project_id: PROJECT_ID,
   identification: {
-    records_identified: 940,
+    records_identified: 287,
     by_source: [
-      { source: "PubMed", n: 412 },
-      { source: "Embase", n: 298 },
-      { source: "Cochrane CENTRAL", n: 154 },
-      { source: "LILACS", n: 63 },
-      { source: "ClinicalTrials.gov", n: 8 },
-      { source: "Citation searching", n: 5 },
+      { source: "PubMed", n: 132 },
+      { source: "CENTRAL", n: 71 },
+      { source: "BVS", n: 49 },
+      { source: "Europe PMC", n: 35 },
     ],
-    duplicates_removed: 196,
-    records_after_dedup: 744,
+    duplicates_removed: 58,
+    records_after_dedup: 229,
   },
   screening: {
-    records_screened: 744,
-    records_excluded: 689,
+    records_screened: 229,
+    records_excluded: 214,
     exclusion_reasons: [
-      { reason: "Wrong population", n: 248 },
-      { reason: "Wrong intervention", n: 201 },
-      { reason: "Wrong outcome", n: 142 },
-      { reason: "Not original / preclinical", n: 98 },
+      { reason: "Wrong population", n: 96 },
+      { reason: "Wrong intervention (not non-oral estradiol)", n: 71 },
+      { reason: "Wrong outcome", n: 33 },
+      { reason: "Not original / preclinical", n: 14 },
     ],
     screened_by_one: 0,
     in_progress: false,
     progress_pct: 100,
   },
   eligibility: {
-    fulltext_assessed: 55,
-    fulltext_excluded: 37,
+    fulltext_assessed: 15,
+    fulltext_excluded: 12,
     exclusion_reasons: [
-      { reason: "Wrong intervention", n: 14 },
-      { reason: "Wrong comparator", n: 11 },
-      { reason: "Wrong outcome", n: 8 },
-      { reason: "Full text unavailable", n: 4 },
+      { reason: "Wrong comparator", n: 5 },
+      { reason: "Not non-oral estradiol", n: 4 },
+      { reason: "Overlapping/duplicate cohort", n: 2 },
+      { reason: "Full text unavailable", n: 1 },
     ],
     pending: false,
   },
   included: {
-    studies_included: 18,
-    qualitative_synthesis: 18,
-    quantitative_synthesis: 14,
+    studies_included: 3,
+    qualitative_synthesis: 3,
+    quantitative_synthesis: 3,
   },
 };
 
@@ -369,7 +370,7 @@ const PRISMA_REPORT: PrismaReport = {
   citation:
     "Page MJ, McKenzie JE, Bossuyt PM, et al. The PRISMA 2020 statement. BMJ 2021;372:n71.",
   methods_text:
-    "We conducted a systematic review and meta-analysis following the PRISMA 2020 guidelines. We searched PubMed, Embase, Cochrane CENTRAL and LILACS, in addition to registries (ClinicalTrials.gov) and citation searching, identifying 940 records. After removing 196 duplicates (Zotero and Rayyan), 744 unique records were screened by title/abstract against the protocol by two independent reviewers in a blinded manner, with an inter-rater agreement of κ = 0.82. Title/abstract screening excluded 689 records. Full-text eligibility assessment of 55 reports excluded a further 37, resulting in 18 studies included in the qualitative synthesis, of which 14 entered the meta-analysis, totaling an analyzed population of approximately 6,842 participants. Disagreements were resolved by consensus, supported by AI-assisted disagreement analysis.",
+    "We conducted a systematic review and meta-analysis of phase 2/3 randomized controlled trials following the PRISMA 2020 guidelines and a pre-specified protocol (PROSPERO CRD420261381840). We searched PubMed, CENTRAL, BVS, and Europe PMC (April 2026) for trials comparing non-oral (transdermal or parenteral) estradiol with LHRH agonists or orchiectomy. Records were screened by two independent reviewers in a blinded manner. To preserve data independence, the PATCH/STAMPEDE program was treated as a single entity, yielding 3 independent trial entities (PATCH/STAMPEDE, SPCG-5, FinnProstate; total n = 3,053). Risk of bias was assessed with the Cochrane RoB 2.0 tool and certainty of evidence with GRADE. Effects were pooled using random-effects models with the Hartung-Knapp-Sidik-Jonkman adjustment. (Search-yield counts shown in the flow diagram are illustrative, pending the final search export.)",
   checklist: {
     complete: 19,
     partial: 5,

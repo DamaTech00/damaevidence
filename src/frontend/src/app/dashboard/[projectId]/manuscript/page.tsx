@@ -24,11 +24,11 @@ interface Section {
 const SECTIONS: Section[] = [
   { id: "title", label: "Title & Authors", words: 38 },
   { id: "abstract", label: "Abstract", words: 286 },
-  { id: "introduction", label: "Introduction", words: 214 },
-  { id: "methods", label: "Methods", words: 268 },
-  { id: "results", label: "Results", words: 341 },
-  { id: "discussion", label: "Discussion", words: 297 },
-  { id: "conclusion", label: "Conclusion", words: 96 },
+  { id: "introduction", label: "Introduction", words: 198 },
+  { id: "methods", label: "Methods", words: 232 },
+  { id: "results", label: "Results", words: 312 },
+  { id: "discussion", label: "Discussion", words: 274 },
+  { id: "conclusion", label: "Conclusion", words: 104 },
 ];
 
 const TOTAL_WORDS = SECTIONS.reduce((s, x) => s + x.words, 0) + 2480; // body padding to ~3,200
@@ -235,20 +235,20 @@ export default function ManuscriptPage() {
                 </SectionLabel>
                 <div className="space-y-3 text-[13px] leading-relaxed" style={{ color: para }}>
                   <p>
-                    Prostate cancer is the most common solid tumour in men, and ADT — by suppressing testosterone —
-                    remains the cornerstone of treatment for advanced disease. Its long-term cost, however, is largely
-                    iatrogenic estrogen deficiency: accelerated bone loss and fracture, an atherogenic shift in the
-                    lipid profile, and disabling hot flushes that together erode survivors&apos; quality of life and
-                    cardiovascular health. Mitigating these harms usually requires layering on bisphosphonates,
-                    statins, and symptomatic agents — tools that add cost, polypharmacy, and monitoring burden.
+                    Androgen deprivation therapy (ADT) is the cornerstone of treatment for advanced prostate cancer,
+                    but suppressing testosterone carries a substantial iatrogenic burden: cardiovascular toxicity,
+                    metabolic syndrome, and accelerated bone loss, with a 10-year clinical fracture incidence of about
+                    10.5% under standard care. In Brazil, cardiovascular disease is the leading cause of
+                    non-oncological death in this population, making the cardiometabolic safety of ADT a central
+                    clinical concern.
                   </p>
                   <p>
-                    Transdermal estradiol offers a mechanistically elegant alternative: it suppresses testosterone to
-                    castrate levels while replacing the estrogen that ADT removes, and the transdermal route bypasses
-                    hepatic first-pass metabolism implicated in the thrombotic risk of oral estrogens. Despite
-                    encouraging signals from individual trials — most notably PATCH (Langley et al., Lancet 2021) — the
-                    skeletal, metabolic, and vasomotor benefits have not been quantitatively integrated. We address
-                    this gap with a cardio-oncological synthesis of tE2 versus conventional ADT.
+                    Non-oral estradiol offers a mechanistically distinct alternative: it suppresses testosterone to
+                    castrate levels while replacing the estrogen that ADT removes, and the transdermal route avoids the
+                    hepatic first-pass metabolism implicated in the thrombotic risk of oral estrogens. Encouraging
+                    skeletal, metabolic, and vasomotor signals from individual trials — most notably the PATCH
+                    programme (Langley et al., Lancet 2021) — have not been quantitatively integrated. We address this
+                    gap with a cardio-oncological synthesis of non-oral estradiol versus standard ADT.
                   </p>
                 </div>
               </section>
@@ -260,21 +260,21 @@ export default function ManuscriptPage() {
                 </SectionLabel>
                 <div className="space-y-3 text-[13px] leading-relaxed" style={{ color: para }}>
                   <p>
-                    The review was registered in PROSPERO (CRD420261381840) and reported per PRISMA 2020. We searched
-                    PubMed, Embase, Cochrane CENTRAL, and LILACS, supplemented by ClinicalTrials.gov, with no language
-                    restriction. The search returned 940 records; after removing 196 duplicates, 744 records underwent
-                    title/abstract screening in duplicate under a double-blind protocol (inter-reviewer agreement
-                    κ = 0.82). Fifty-five reports were assessed in full text, of which 18 met eligibility criteria and
-                    14 contributed to the quantitative synthesis (≈6,842 participants).
+                    The review was registered in PROSPERO (CRD420261381840) and reported per PRISMA 2020 from a
+                    pre-specified protocol. We searched PubMed, CENTRAL, BVS, and Europe PMC in April 2026 for phase
+                    2/3 randomised controlled trials comparing non-oral (transdermal or parenteral) estradiol with
+                    standard ADT — LHRH agonists or orchiectomy — in men with prostate cancer. To preserve data
+                    independence, the PATCH/STAMPEDE programme was counted once, yielding three independent trial
+                    entities (total n = 3,053): the PATCH/STAMPEDE transdermal estradiol patch trial (PATCH n = 1,694;
+                    the largest contribution), SPCG-5 (parenteral polyestradiol phosphate versus orchiectomy/maximal
+                    androgen blockade), and FinnProstate (intramuscular polyestradiol phosphate, IM-PEP).
                   </p>
                   <p>
-                    Eligible studies compared transdermal estradiol with conventional ADT in men with prostate cancer
-                    and reported at least one skeletal, metabolic, or vasomotor outcome. Two reviewers extracted data
-                    independently and assessed risk of bias with RoB-2. Effects were pooled with random-effects models
-                    (DerSimonian–Laird) to accommodate clinical and methodological diversity; we report mean
-                    differences for continuous outcomes and risk ratios for dichotomous outcomes, each with 95%
-                    confidence intervals. Statistical heterogeneity was quantified with I² and Cochran&apos;s Q, and
-                    certainty of evidence was graded with GRADE.
+                    Two reviewers assessed risk of bias with the Cochrane RoB 2.0 tool, and certainty of evidence was
+                    graded with GRADE. Effects were pooled using random-effects models with the
+                    Hartung-Knapp-Sidik-Jonkman adjustment; we report hazard ratios and risk ratios with 95% confidence
+                    intervals, and quantified statistical heterogeneity with I². Metabolic outcomes were summarised
+                    narratively.
                   </p>
                 </div>
               </section>
@@ -286,25 +286,26 @@ export default function ManuscriptPage() {
                 </SectionLabel>
                 <div className="space-y-3 text-[13px] leading-relaxed" style={{ color: para }}>
                   <p>
-                    Across the included studies, transdermal estradiol consistently outperformed conventional ADT on
-                    the estrogen-dependent outcomes. For lumbar-spine bone mineral density, tE2 produced a pooled mean
-                    difference of <strong style={{ color: heading }}>+3.4%</strong> (95% CI 2.4 to 4.4; I² = 38%),
-                    indicating preserved bone where ADT typically drives loss. Clinical fractures trended in the same
-                    direction (RR 0.71, 95% CI 0.49 to 1.03), although the confidence interval crossed unity.
+                    All trials carried a low-to-moderate risk of bias. Overall survival was comparable between non-oral
+                    estradiol and standard ADT, with no survival penalty (HR
+                    <strong style={{ color: heading }}> 0.99</strong>; 95% CI 0.69 to 1.43; moderate certainty). The
+                    clearest benefit was skeletal: 10-year clinical fractures fell by 51% with non-oral estradiol (RR
+                    <strong style={{ color: heading }}> 0.49</strong>; 95% CI 0.33 to 0.72; NNT = 19; high certainty).
                   </p>
                   <p>
-                    Metabolically, tE2 lowered LDL-cholesterol by a pooled
-                    <strong style={{ color: heading }}> −0.28 mmol/L</strong> (95% CI −0.40 to −0.16; I² = 22%),
-                    a favourable cardiovascular signal. Vasomotor benefit was the most pronounced: tE2 reduced the
-                    incidence of hot flushes with a pooled risk ratio of
-                    <strong style={{ color: heading }}> 0.39</strong> (95% CI 0.31 to 0.49; I² = 55%).
+                    Vasomotor benefit was also pronounced — hot flushes were markedly reduced (RR
+                    <strong style={{ color: heading }}> 0.40</strong>; 95% CI 0.35 to 0.46; high certainty) — and
+                    metabolic outcomes favoured non-oral estradiol, with improved fasting glucose and cholesterol on
+                    narrative synthesis. Gynecomastia was the principal trade-off and the main harm (RR
+                    <strong style={{ color: heading }}> 2.12</strong>; 95% CI 0.94 to 4.78; moderate certainty).
                   </p>
                   <p>
-                    Crucially for the safety case, venous thromboembolism was not significantly increased with the
-                    transdermal route (RR 1.18, 95% CI 0.79 to 1.76; I² = 0%) — the confidence interval spans the null,
-                    and between-study heterogeneity was absent. Estimates were driven by the PATCH trial (Langley
-                    et al., 2021), with consistent contributions from Ockrim (2006), Russell (2022), Gilbert (2018),
-                    and the Dahl (2019) cohort.
+                    Cardiovascular safety was the most uncertain domain. Pooled CV mortality was inconclusive (RR
+                    <strong style={{ color: heading }}> 1.18</strong>; 95% CI 0.28 to 5.02; I² = 63.5%; very low
+                    certainty). Route-specific data were more informative: in PATCH (n = 1,694) CV mortality was 1% vs
+                    2% for non-oral estradiol versus LHRH agonist (HR 1.11; 95% CI 0.80 to 1.53); SPCG-5 reported
+                    comparable rates (3.5% vs 3.1%); and FinnProstate signalled increased CV risk with IM-PEP only in
+                    M0 disease.
                   </p>
                 </div>
               </section>
@@ -316,25 +317,27 @@ export default function ManuscriptPage() {
                 </SectionLabel>
                 <div className="space-y-3 text-[13px] leading-relaxed" style={{ color: para }}>
                   <p>
-                    This synthesis reframes transdermal estradiol as a single intervention that simultaneously
-                    addresses three of the most consequential harms of androgen deprivation. By preserving lumbar-spine
-                    bone density, improving the lipid profile, and sharply reducing hot flushes, tE2 collapses what is
-                    usually a multi-drug supportive regimen into one therapy — a genuinely cardio-oncological strategy
-                    rather than a series of reactive fixes.
+                    This synthesis reframes non-oral estradiol as a single intervention that simultaneously addresses
+                    several of the most consequential harms of androgen deprivation. With comparable overall survival,
+                    a 51% reduction in 10-year clinical fractures, fewer hot flushes, and improved fasting glucose and
+                    cholesterol, non-oral estradiol collapses what is usually a multi-drug supportive regimen into one
+                    therapy — a genuinely cardio-oncological strategy rather than a series of reactive fixes. The main
+                    trade-off, gynecomastia, is a manageable and largely cosmetic harm.
                   </p>
                   <p>
-                    The thromboembolism result is pivotal. Historical reluctance to use estrogen in this setting stems
-                    from the venous-thrombosis risk of oral diethylstilbestrol; our pooled estimate (RR 1.18,
-                    CI crossing 1, I² = 0%) is consistent with the hypothesis that bypassing hepatic first-pass
-                    metabolism neutralises that excess risk. Heterogeneity was low to moderate for most outcomes, and
-                    the vasomotor estimate (I² = 55%) likely reflects differences in symptom ascertainment.
+                    Cardiovascular safety remains the key uncertainty. The pooled CV mortality estimate is imprecise,
+                    with a wide confidence interval and substantial heterogeneity (I² = 63.5%), and the routes differ:
+                    the transdermal PATCH data show no excess CV mortality, whereas the intramuscular FinnProstate
+                    signal of increased CV risk was confined to M0 disease. Route therefore appears to matter, and the
+                    transdermal and intramuscular formulations should not be treated as interchangeable on
+                    cardiovascular grounds.
                   </p>
                   <p>
-                    Limitations include the dominance of a single large trial, the inclusion of one cohort study, and
-                    the modest number of studies per outcome (k &lt; 10), which precludes a robust assessment of
-                    small-study effects. Certainty was generally moderate. Even so, the convergence of skeletal,
-                    metabolic, and vasomotor benefit — without a thrombotic penalty — is clinically compelling and
-                    aligns with the PATCH programme&apos;s direction of travel.
+                    Limitations are important. Only three eligible trial entities were available (k = 3), so formal
+                    tests for publication bias were under-powered, and the PATCH/STAMPEDE programme dominates the pooled
+                    weight. The CV mortality estimate is imprecise and heterogeneous, and intramuscular versus
+                    transdermal routes diverge in their cardiovascular signal. These constraints temper the strength of
+                    the cardiovascular conclusions while leaving the skeletal and vasomotor benefits robust.
                   </p>
                 </div>
               </section>
@@ -346,11 +349,12 @@ export default function ManuscriptPage() {
                 </SectionLabel>
                 <div className="space-y-3 text-[13px] leading-relaxed" style={{ color: para }}>
                   <p>
-                    Transdermal estradiol preserves bone mineral density, improves the lipid profile, and substantially
-                    reduces hot flushes compared with conventional ADT, with no significant increase in venous
-                    thromboembolism by the transdermal route. These findings support tE2 as an integrated
-                    cardio-oncological strategy in prostate cancer and warrant confirmation in dedicated
-                    cardiovascular-endpoint trials.
+                    Transdermal estradiol provides significant skeletal protection and metabolic benefits compared with
+                    standard ADT, with no signal of excess cardiovascular mortality for transdermal formulations.
+                    Intramuscular formulations show heterogeneous cardiovascular results by disease stage and should be
+                    distinguished from the transdermal route. In settings where bone-protecting agents are unavailable,
+                    transdermal estradiol is a viable integrated cardio-oncological strategy in prostate cancer and
+                    warrants confirmation in dedicated cardiovascular-endpoint trials.
                   </p>
                 </div>
 

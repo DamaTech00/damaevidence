@@ -3,71 +3,79 @@
 import { useState } from "react";
 import {
   Bone,
-  Droplet,
   Flame,
-  ShieldCheck,
+  HeartPulse,
+  Activity,
   Palette,
   LayoutTemplate,
   Sparkles,
   Download,
-  ArrowUp,
   ArrowDown,
   Equal,
 } from "lucide-react";
 
 /* ──────────────────────────────────────────────────────────────────────────
- * Graphical Abstract — tE2 vs ADT (PROSPERO CRD420261381840)
- * One-panel designed artifact. Inside the white artboard fixed colors are OK.
+ * Graphical Abstract — Transdermal estradiol (tE2) vs standard ADT.
+ * REAL data as submitted to 81º CBC / WCC 2026, PROSPERO CRD420261381840.
+ * Evidence base: 3 independent trial entities (PATCH/STAMPEDE, SPCG-5,
+ * FinnProstate), total n = 3,053. Inside the white artboard fixed colors are OK.
+ * Nothing here is invented — every number maps to the submitted abstract.
  * ────────────────────────────────────────────────────────────────────────── */
 
-type Trend = "up" | "down" | "flat";
+type Tone = "good" | "neutral";
+type TrendK = "down" | "flat";
 
 interface Tile {
   key: string;
   label: string;
   sub: string;
   value: string;
-  trend: Trend;
-  favors: boolean; // true → favors tE2 (green)
+  caption: string;
+  trend: TrendK;
+  tone: Tone;
   icon: React.ReactNode;
 }
 
 const TILES: Tile[] = [
   {
-    key: "bone",
-    label: "Bone",
-    sub: "Lumbar-spine BMD",
-    value: "+3.4%",
-    trend: "up",
-    favors: true,
-    icon: <Bone size={18} strokeWidth={1.9} />,
-  },
-  {
-    key: "ldl",
-    label: "Lipids",
-    sub: "LDL cholesterol",
-    value: "−0.28",
+    key: "frac",
+    label: "Skeletal",
+    sub: "Clinical fractures (10-yr)",
+    value: "RR 0.49",
+    caption: "−51% · NNT 19",
     trend: "down",
-    favors: true,
-    icon: <Droplet size={18} strokeWidth={1.9} />,
+    tone: "good",
+    icon: <Bone size={18} strokeWidth={1.9} />,
   },
   {
     key: "flush",
     label: "Vasomotor",
     sub: "Hot flushes",
-    value: "RR 0.39",
+    value: "RR 0.40",
+    caption: "[0.35, 0.46]",
     trend: "down",
-    favors: true,
+    tone: "good",
     icon: <Flame size={18} strokeWidth={1.9} />,
   },
   {
-    key: "vte",
-    label: "Safety",
-    sub: "VTE (transdermal)",
-    value: "RR 1.18",
+    key: "os",
+    label: "Survival",
+    sub: "Overall survival",
+    value: "HR 0.99",
+    caption: "comparable [0.69, 1.43]",
     trend: "flat",
-    favors: false,
-    icon: <ShieldCheck size={18} strokeWidth={1.9} />,
+    tone: "neutral",
+    icon: <Activity size={18} strokeWidth={1.9} />,
+  },
+  {
+    key: "cvm",
+    label: "CV safety",
+    sub: "Cardiovascular mortality",
+    value: "RR 1.18",
+    caption: "inconclusive · I² 63.5%",
+    trend: "flat",
+    tone: "neutral",
+    icon: <HeartPulse size={18} strokeWidth={1.9} />,
   },
 ];
 
@@ -127,8 +135,8 @@ function Artboard({ accent, accent2 }: { accent: string; accent2: string }) {
           Prostate Cancer
         </div>
         <div style={{ fontSize: 10, color: "#5b6675", marginTop: 6 }}>
-          F. Damasceno de Souza, K. Eskandar, M. Milet, B. Alkan, I. Feyissa, R.
-          Sobral Neves · Meta-Analysis Academy
+          F. Damasceno de Souza, M. Milet de Oliveira Regis Vasconcelos, B. Alkan,
+          I. Feyissa, R. Sobral Neves, K. Eskandar · Meta-Analysis Academy
         </div>
       </div>
 
@@ -156,8 +164,8 @@ function Artboard({ accent, accent2 }: { accent: string; accent2: string }) {
         />
         <FlowArrow color={accent} />
         <PicoBox
-          title="Transdermal estradiol"
-          sub="tE2 patch"
+          title="Non-oral estradiol"
+          sub="tE2 (transdermal)"
           tone="#fff"
           bg={accent}
           glyph={
@@ -169,7 +177,7 @@ function Artboard({ accent, accent2 }: { accent: string; accent2: string }) {
         />
         <span style={{ fontSize: 11, color: "#94a3b8", fontWeight: 600, margin: "0 2px" }}>vs</span>
         <PicoBox
-          title="Conventional ADT"
+          title="Standard ADT"
           sub="comparator"
           tone="#475569"
           bg="#e2e8f0"
@@ -195,8 +203,8 @@ function Artboard({ accent, accent2 }: { accent: string; accent2: string }) {
         {TILES.map((t) => {
           const green = "#2E8B57";
           const neutral = "#64748b";
-          const c = t.favors ? green : neutral;
-          const TrendIcon = t.trend === "up" ? ArrowUp : t.trend === "down" ? ArrowDown : Equal;
+          const c = t.tone === "good" ? green : neutral;
+          const TrendIcon = t.trend === "down" ? ArrowDown : Equal;
           return (
             <div
               key={t.key}
@@ -230,20 +238,43 @@ function Artboard({ accent, accent2 }: { accent: string; accent2: string }) {
               <div style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: 0.6, textTransform: "uppercase", color: "#94a3b8" }}>
                 {t.label}
               </div>
-              <div style={{ fontSize: 21, fontWeight: 800, color: "#0f1f33", lineHeight: 1 }}>{t.value}</div>
-              <div style={{ fontSize: 10, color: "#5b6675" }}>{t.sub}</div>
+              <div style={{ fontSize: 20, fontWeight: 800, color: "#0f1f33", lineHeight: 1 }}>{t.value}</div>
+              <div style={{ fontSize: 9.5, color: "#5b6675" }}>{t.sub}</div>
               <div style={{ fontSize: 9, color: c, fontWeight: 700 }}>
-                {t.favors ? "favors tE2" : "no significant increase"}
+                {t.tone === "good" ? `favors tE2 · ${t.caption}` : t.caption}
               </div>
             </div>
           );
         })}
       </div>
 
+      {/* Trade-off note */}
+      <div style={{ padding: "10px 28px 0", display: "flex", alignItems: "center", gap: 8 }}>
+        <span
+          style={{
+            fontSize: 8.5,
+            fontWeight: 700,
+            letterSpacing: 0.4,
+            textTransform: "uppercase",
+            color: "#B45309",
+            background: "#fef3c7",
+            border: "1px solid #fcd9a3",
+            borderRadius: 5,
+            padding: "3px 7px",
+          }}
+        >
+          Main trade-off
+        </span>
+        <span style={{ fontSize: 9.5, color: "#5b6675" }}>
+          Gynecomastia RR 2.12 [0.94, 4.78] · metabolic profile improved (fasting
+          glucose &amp; cholesterol)
+        </span>
+      </div>
+
       {/* Footer */}
       <div
         style={{
-          marginTop: 12,
+          marginTop: 10,
           padding: "9px 28px",
           borderTop: "1px solid #eef2f7",
           background: "#f8fafc",
@@ -253,7 +284,7 @@ function Artboard({ accent, accent2 }: { accent: string; accent2: string }) {
         }}
       >
         <span style={{ fontSize: 9.5, color: "#64748b", fontWeight: 500 }}>
-          18 studies · 14 in meta-analysis · 6,842 participants · PRISMA 2020 · PROSPERO CRD420261381840
+          3 trial entities · n = 3,053 · PRISMA 2020 · PROSPERO CRD420261381840
         </span>
         <span style={{ fontSize: 9.5, color: accent, fontWeight: 800, letterSpacing: 0.5 }}>
           Dama Evidence

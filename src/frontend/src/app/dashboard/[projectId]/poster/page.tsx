@@ -7,19 +7,22 @@ import {
   FileDown,
   QrCode,
   Bone,
-  Droplet,
   Flame,
-  ShieldCheck,
+  HeartPulse,
   Activity,
+  Users,
 } from "lucide-react";
 
 /* ──────────────────────────────────────────────────────────────────────────
- * Scientific Poster — tE2 vs ADT (ASCO GU style)
- * Portrait artboard. Inside the white poster, fixed colors are allowed.
+ * Scientific Poster — Transdermal estradiol (tE2) vs standard ADT.
+ * REAL data as submitted to 81º CBC / WCC 2026, PROSPERO CRD420261381840.
+ * Evidence base: 3 independent trial entities (PATCH/STAMPEDE, SPCG-5,
+ * FinnProstate), total n = 3,053; phase 2/3 RCTs; PRISMA 2020.
+ * Inside the white poster, fixed colors are allowed. Screening counts are NOT
+ * fabricated — the flow ends at the real "3 trial entities · n = 3,053".
  * ────────────────────────────────────────────────────────────────────────── */
 
 const ACCENT = "#2E5FA3";
-const ACCENT_LT = "#5B8FCF";
 
 interface ForestRow {
   label: string;
@@ -28,57 +31,58 @@ interface ForestRow {
   lo: number;
   hi: number;
   text: string;
-  favors: boolean;
+  favors: "tE2" | "ADT" | "neutral";
   icon: React.ReactNode;
+  note?: string;
 }
 
+/* Ratio outcomes (HR/RR) — pooled estimates from the submitted abstract. */
 const FOREST: ForestRow[] = [
-  { label: "Lumbar-spine BMD", measure: "MD %", effect: 3.4, lo: 2.4, hi: 4.4, text: "+3.4% [2.4, 4.4]", favors: true, icon: <Bone size={13} /> },
-  { label: "LDL cholesterol", measure: "MD mmol/L", effect: -0.28, lo: -0.4, hi: -0.16, text: "−0.28 [−0.40, −0.16]", favors: true, icon: <Droplet size={13} /> },
-  { label: "Hot flushes", measure: "RR", effect: 0.39, lo: 0.31, hi: 0.49, text: "RR 0.39 [0.31, 0.49]", favors: true, icon: <Flame size={13} /> },
-  { label: "Clinical fractures", measure: "RR", effect: 0.71, lo: 0.49, hi: 1.03, text: "RR 0.71 [0.49, 1.03]", favors: true, icon: <Activity size={13} /> },
-  { label: "Venous thromboembolism", measure: "RR", effect: 1.18, lo: 0.79, hi: 1.76, text: "RR 1.18 [0.79, 1.76]", favors: false, icon: <ShieldCheck size={13} /> },
+  { label: "Clinical fractures (10-yr)", measure: "RR", effect: 0.49, lo: 0.33, hi: 0.72, text: "RR 0.49 [0.33, 0.72]", favors: "tE2", icon: <Bone size={12} />, note: "−51% · NNT 19" },
+  { label: "Hot flushes", measure: "RR", effect: 0.40, lo: 0.35, hi: 0.46, text: "RR 0.40 [0.35, 0.46]", favors: "tE2", icon: <Flame size={12} /> },
+  { label: "Overall survival", measure: "HR", effect: 0.99, lo: 0.69, hi: 1.43, text: "HR 0.99 [0.69, 1.43]", favors: "neutral", icon: <Activity size={12} />, note: "comparable" },
+  { label: "Cardiovascular mortality", measure: "RR", effect: 1.18, lo: 0.28, hi: 5.02, text: "RR 1.18 [0.28, 5.02]", favors: "neutral", icon: <HeartPulse size={12} />, note: "I² 63.5% · inconclusive" },
+  { label: "Gynecomastia", measure: "RR", effect: 2.12, lo: 0.94, hi: 4.78, text: "RR 2.12 [0.94, 4.78]", favors: "ADT", icon: <Users size={12} />, note: "main trade-off" },
 ];
 
-/* Mini forest plot row mapped to a shared 0..1 scale around the null */
+/* Mini forest plot — true log(ratio) scale, null = 1. */
 function ForestMini() {
   const W = 150;
-  const x0 = 0; // left of strip
-  // domain: use log-ish symmetric range; map ratio/diff onto fixed visual scale
-  const min = -0.6;
-  const max = 1.9;
-  // For ratios we use the value directly; for diffs we normalize to comparable band.
-  const norm = (r: ForestRow, v: number) => {
-    // RR around 1 → map (v-1); MD around 0 → map v (scaled)
-    const centered = r.measure.startsWith("RR") ? v - 1 : v / 4;
-    return ((centered - min) / (max - min)) * W;
-  };
-  const nullX = ((0 - min) / (max - min)) * W;
+  const vals = [...FOREST.flatMap((r) => [r.lo, r.hi]), 1];
+  const min = Math.min(...vals) * 0.9;
+  const max = Math.max(...vals) * 1.05;
+  const lmin = Math.log(min);
+  const lmax = Math.log(max);
+  const x = (v: number) => ((Math.log(v) - lmin) / (lmax - lmin)) * W;
+  const nullX = x(1);
+
+  const colorOf = (r: ForestRow) =>
+    r.favors === "tE2" ? "#2E8B57" : r.favors === "ADT" ? "#F87171" : "#64748b";
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
       {FOREST.map((r) => {
-        const c = r.favors ? "#2E8B57" : "#64748b";
-        const xe = norm(r, r.effect);
-        const xlo = norm(r, r.lo);
-        const xhi = norm(r, r.hi);
+        const c = colorOf(r);
         const sq = 6;
         return (
           <div key={r.label} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 7.5 }}>
             <span style={{ color: c, display: "flex", flexShrink: 0 }}>{r.icon}</span>
-            <span style={{ width: 92, color: "#334155", fontWeight: 600, flexShrink: 0, lineHeight: 1.1 }}>{r.label}</span>
+            <span style={{ width: 84, color: "#334155", fontWeight: 600, flexShrink: 0, lineHeight: 1.1 }}>{r.label}</span>
             <svg width={W} height="14" style={{ flexShrink: 0 }}>
               <line x1={nullX} y1="1" x2={nullX} y2="13" stroke="#cbd5e1" strokeWidth="1" strokeDasharray="2 2" />
-              <line x1={x0 + xlo} y1="7" x2={x0 + xhi} y2="7" stroke={c} strokeWidth="1.4" />
-              <rect x={x0 + xe - sq / 2} y={7 - sq / 2} width={sq} height={sq} fill={c} />
+              <line x1={x(r.lo)} y1="7" x2={x(r.hi)} y2="7" stroke={c} strokeWidth="1.4" />
+              <rect x={x(r.effect) - sq / 2} y={7 - sq / 2} width={sq} height={sq} fill={c} />
             </svg>
-            <span style={{ width: 96, color: c, fontWeight: 700, textAlign: "right", flexShrink: 0 }}>{r.text}</span>
+            <span style={{ width: 100, color: c, fontWeight: 700, textAlign: "right", flexShrink: 0 }}>{r.text}</span>
           </div>
         );
       })}
       <div style={{ display: "flex", justifyContent: "center", gap: 40, fontSize: 6.5, color: "#94a3b8", marginTop: 2 }}>
         <span>← favors tE2</span>
         <span>favors ADT →</span>
+      </div>
+      <div style={{ fontSize: 6.8, color: "#94a3b8", marginTop: 1 }}>
+        Metabolic outcomes (narrative): improved fasting glucose &amp; cholesterol with tE2.
       </div>
     </div>
   );
@@ -122,15 +126,15 @@ function Section({
   );
 }
 
-/* PRISMA mini box */
-function PrismaBox({ n, label, accent = false }: { n: string; label: string; accent?: boolean }) {
+/* Schematic / illustrative evidence-flow box (NOT a screening-count PRISMA). */
+function FlowBox({ n, label, accent = false }: { n: string; label: string; accent?: boolean }) {
   return (
     <div
       style={{
         background: accent ? ACCENT : "#f1f5f9",
         border: `1px solid ${accent ? ACCENT : "#dbe3ec"}`,
         borderRadius: 5,
-        padding: "5px 4px",
+        padding: "5px 6px",
         textAlign: "center",
         flex: 1,
       }}
@@ -143,7 +147,7 @@ function PrismaBox({ n, label, accent = false }: { n: string; label: string; acc
   );
 }
 
-function PrismaArrow() {
+function FlowArrow() {
   return (
     <svg width="16" height="20" viewBox="0 0 16 20" style={{ flexShrink: 0, alignSelf: "center" }}>
       <path d="M3 10h8" stroke="#94a3b8" strokeWidth="1.4" />
@@ -156,7 +160,6 @@ function PrismaArrow() {
 function QrPlaceholder({ size = 64 }: { size?: number }) {
   const n = 11;
   const cell = size / n;
-  // deterministic pseudo-pattern
   const on = (r: number, c: number) => ((r * 7 + c * 13 + r * c) % 5 < 2);
   const finder = (r: number, c: number) =>
     (r < 3 && c < 3) || (r < 3 && c > n - 4) || (r > n - 4 && c < 3);
@@ -176,6 +179,12 @@ function QrPlaceholder({ size = 64 }: { size?: number }) {
 
 /* The poster artboard (white canvas → fixed colors allowed) */
 function Poster() {
+  const TRIALS = [
+    { name: "PATCH / STAMPEDE", detail: "transdermal estradiol patch vs LHRH agonist · largest entity" },
+    { name: "SPCG-5", detail: "polyestradiol phosphate (parenteral) vs orchiectomy / MAB" },
+    { name: "FinnProstate", detail: "intramuscular PEP vs LHRH / orchiectomy" },
+  ];
+
   return (
     <div
       style={{
@@ -199,13 +208,13 @@ function Poster() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16 }}>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: 9, letterSpacing: 1.4, fontWeight: 700, textTransform: "uppercase", color: "rgba(255,255,255,0.7)" }}>
-              ASCO GU · Genitourinary Cancers Symposium · Poster #142
+              81º Brazilian Congress of Cardiology · World Congress of Cardiology (WCC) 2026
             </div>
             <div style={{ fontSize: 19, fontWeight: 800, lineHeight: 1.18, marginTop: 6, maxWidth: 560 }}>
               Transdermal Estradiol as an Integrated Cardio-Oncological Strategy in Prostate Cancer
             </div>
             <div style={{ fontSize: 10, marginTop: 7, color: "rgba(255,255,255,0.92)" }}>
-              F. Damasceno de Souza, K. Eskandar, M. Milet, B. Alkan, I. Feyissa, R. Sobral Neves
+              F. Damasceno de Souza, M. Milet de Oliveira Regis Vasconcelos, B. Alkan, I. Feyissa, R. Sobral Neves, K. Eskandar
             </div>
             <div style={{ fontSize: 8.5, marginTop: 2, color: "rgba(255,255,255,0.7)" }}>
               Meta-Analysis Academy · Universidade Municipal de São Caetano do Sul (USCS)
@@ -223,9 +232,9 @@ function Poster() {
       {/* Key-numbers strip */}
       <div style={{ display: "flex", gap: 0, background: "#f8fafc", borderBottom: "1px solid #e6ebf2" }}>
         {[
-          { v: "18", l: "studies included" },
-          { v: "14", l: "in meta-analysis" },
-          { v: "6,842", l: "participants" },
+          { v: "3", l: "trial entities" },
+          { v: "3,053", l: "participants" },
+          { v: "Phase 2/3", l: "RCTs" },
           { v: "PRISMA 2020", l: "reporting standard" },
         ].map((k, i) => (
           <div
@@ -248,53 +257,69 @@ function Poster() {
         {/* Left column */}
         <div style={{ flex: 1 }}>
           <Section title="Background">
-            Androgen-deprivation therapy (ADT) is the backbone of advanced prostate-cancer care, yet its
-            estrogen-depleted state drives bone loss, adverse lipids, hot flushes and cardiovascular risk.
-            Transdermal estradiol (tE2) restores estrogenic signalling while suppressing testosterone — bypassing
-            the hepatic first-pass thrombotic risk of oral estrogens.
+            Androgen-deprivation therapy (ADT) is the backbone of advanced prostate-cancer care, but its
+            estrogen-depleted state drives <strong>cardiovascular toxicity</strong>, the <strong>metabolic syndrome</strong>{" "}
+            and <strong>bone loss</strong> — with a reported 10-year clinical-fracture incidence of about{" "}
+            <strong>10.5%</strong>. Non-oral estradiol restores estrogenic signalling while suppressing testosterone,
+            bypassing the hepatic first-pass thrombotic risk of oral estrogens.
           </Section>
 
           <Section title="Objective">
-            To compare tE2 with conventional ADT in men with prostate cancer across skeletal, metabolic,
-            vasomotor and thromboembolic outcomes in a single integrated cardio-oncological synthesis.
+            To compare non-oral (transdermal) estradiol (tE2) with standard ADT in men with prostate cancer across
+            survival, skeletal, vasomotor, metabolic and cardiovascular outcomes in a single integrated
+            cardio-oncological synthesis.
           </Section>
 
-          <Section title="Methods · PRISMA 2020">
+          <Section title="Methods">
             <div style={{ marginBottom: 7 }}>
-              Searches in MEDLINE, Embase, CENTRAL and Web of Science through 2026; random-effects
-              (DerSimonian–Laird) pooling; RoB-2 and GRADE applied. Registered: PROSPERO CRD420261381840.
+              Phase 2/3 randomised controlled trials. Searches in <strong>PubMed</strong>, <strong>CENTRAL</strong>,{" "}
+              <strong>BVS</strong> and <strong>Europe PMC</strong>. Risk of bias by <strong>RoB 2.0</strong>; certainty
+              by <strong>GRADE</strong>; random-effects pooling with <strong>Hartung-Knapp</strong> adjustment.
+              Registered: PROSPERO CRD420261381840.
             </div>
-            <div style={{ display: "flex", alignItems: "stretch", gap: 2 }}>
-              <PrismaBox n="940" label="records identified" />
-              <PrismaArrow />
-              <PrismaBox n="744" label="screened" />
-              <PrismaArrow />
-              <PrismaBox n="18" label="studies included" />
-              <PrismaArrow />
-              <PrismaBox n="14" label="meta-analysed" accent />
+            <div style={{ display: "flex", alignItems: "stretch", gap: 2, marginBottom: 7 }}>
+              <FlowBox n="RCTs" label="phase 2/3" />
+              <FlowArrow />
+              <FlowBox n="3" label="trial entities" />
+              <FlowArrow />
+              <FlowBox n="3,053" label="participants included" accent />
+            </div>
+            <div style={{ fontSize: 6.6, color: "#94a3b8", marginBottom: 6 }}>
+              Schematic — illustrative evidence flow (not a screening-count diagram).
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              {TRIALS.map((t) => (
+                <div key={t.name} style={{ display: "flex", gap: 6, alignItems: "baseline" }}>
+                  <span style={{ fontSize: 8, fontWeight: 800, color: ACCENT, minWidth: 96, flexShrink: 0 }}>{t.name}</span>
+                  <span style={{ fontSize: 7.4, color: "#64748b", lineHeight: 1.3 }}>{t.detail}</span>
+                </div>
+              ))}
             </div>
           </Section>
         </div>
 
         {/* Right column */}
         <div style={{ flex: 1 }}>
-          <Section title="Results · Pooled effects (tE2 vs ADT)">
+          <Section title="Results · Pooled effects (tE2 vs standard ADT)">
             <ForestMini />
           </Section>
 
           <Section title="Conclusion">
-            In men on ADT for prostate cancer, transdermal estradiol <strong>preserves bone mineral density</strong>,
-            <strong> improves the lipid profile</strong> and <strong>markedly reduces hot flushes</strong>, with
-            <strong> no significant excess of venous thromboembolism</strong> via the transdermal route. tE2 is a
-            credible, integrated cardio-oncological alternative warranting confirmatory phase-III evaluation.
+            In men on ADT for prostate cancer, non-oral estradiol delivers <strong>comparable overall survival</strong>{" "}
+            (HR 0.99) while <strong>halving clinical fractures</strong> (RR 0.49, NNT 19), <strong>markedly reducing hot
+            flushes</strong> (RR 0.40) and <strong>improving the metabolic profile</strong>. Cardiovascular mortality is{" "}
+            <strong>inconclusive</strong> (RR 1.18, I² 63.5%) with no excess signal for the transdermal route;{" "}
+            <strong>gynecomastia is the main trade-off</strong> (RR 2.12). tE2 is a credible integrated
+            cardio-oncological strategy warranting confirmatory evaluation.
           </Section>
 
           <Section title="References" flush>
             <div style={{ marginBottom: 3 }}>
-              1. Langley RE, et al. Cardiovascular outcomes in the PATCH trial. <em>Lancet</em> 2021.
+              1. Langley RE, et al. Transdermal estradiol vs LHRH agonists (PATCH/STAMPEDE): cardiovascular and
+              skeletal outcomes. <em>Lancet</em> 2021.
             </div>
             <div>
-              2. Russell N, et al. Estradiol and bone health on ADT. <em>Eur Urol</em> 2022.
+              2. SPCG-5 and FinnProstate trial reports on parenteral/intramuscular estrogen in prostate cancer.
             </div>
             <div style={{ marginTop: 5, fontSize: 7, color: "#94a3b8" }}>
               Funding: none. Conflicts: none declared. Generated with Dama Evidence.
@@ -318,7 +343,9 @@ function Poster() {
         <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
           <QrCode size={11} /> dama-evidence.org/r/te2-adt
         </span>
-        <span style={{ fontWeight: 700, letterSpacing: 0.5 }}>PROSPERO CRD420261381840</span>
+        <span style={{ fontWeight: 700, letterSpacing: 0.5 }}>
+          3 trial entities · n = 3,053 · PROSPERO CRD420261381840
+        </span>
       </div>
     </div>
   );
