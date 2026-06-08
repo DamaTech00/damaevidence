@@ -1,7 +1,4 @@
-{
-  "buildCommand": "cd src/frontend && npm run build",
-  "outputDirectory": "src/frontend/.next",
-  "installCommand": "cd src/frontend && npm install",
+﻿{
   "framework": "nextjs",
   "env": {
     "NEXT_PUBLIC_DEMO_MODE": "true"
