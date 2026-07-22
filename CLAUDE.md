@@ -165,6 +165,12 @@ const { data: articles } = useQuery(
 4. **Add logging libraries** — use existing patterns (print statements for now)
 5. **Increase complexity** — avoid premature abstractions
 
+> **Before any AI-assisted task, read `docs/PROMPTING.md`** — reusable prompt
+> templates + the project invariants (persisted exclusion-reason labels, demo-mode
+> API swap, `master`-branch CI, single source of truth for model IDs). Model IDs:
+> use `claude-opus-4-8` / `claude-haiku-4-5` / `claude-sonnet-4-6` only —
+> `claude-3-5-sonnet-20241022` is retired (404).
+
 ---
 
 ## Critical Files
@@ -204,7 +210,7 @@ from anthropic import Anthropic
 
 client = Anthropic()
 response = client.messages.create(
-    model="claude-3-5-sonnet-20241022",
+    model="claude-opus-4-8",   # conflict analysis = hardest reasoning; see docs/PROMPTING.md §4
     max_tokens=1024,
     messages=[{
         "role": "user",

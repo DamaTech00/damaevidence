@@ -6,17 +6,21 @@ import { api, type Article, type DecisionValue, type ScreeningStats } from "@/li
 import { cn } from "@/lib/cn";
 import { CheckCircle, HelpCircle, XCircle, Mic } from "lucide-react";
 
-const EXCLUSION_REASONS = [
-  "Wrong population",
-  "Wrong intervention",
-  "Wrong comparator",
-  "Wrong outcome",
-  "Wrong study design",
-  "Wrong time frame",
-  "Not original research",
-  "Duplicate / conference abstract",
-  "Language",
-  "Other",
+// Exclusion reasons with PICOTT-style mnemonic shortcuts.
+// Keys are only active while the exclusion panel is open (decision === "exclude"),
+// so they never collide with the top-level Include (i) / Exclude (e) keys.
+// Labels are persisted to the DB and reused in PRISMA — do not change the text.
+const EXCLUSION_REASONS: { key: string; label: string }[] = [
+  { key: "p", label: "Wrong population" },
+  { key: "i", label: "Wrong intervention" },
+  { key: "c", label: "Wrong comparator" },
+  { key: "o", label: "Wrong outcome" },
+  { key: "d", label: "Wrong study design" },
+  { key: "t", label: "Wrong time frame" },
+  { key: "n", label: "Not original research" },
+  { key: "u", label: "Duplicate / conference abstract" },
+  { key: "l", label: "Language" },
+  { key: "x", label: "Other" },
 ];
 
 const PICOTT_COLORS: Record<string, string> = {
@@ -76,10 +80,22 @@ export default function ScreeningPage() {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if (e.key === "i" || e.key === "I") handleDecide("include");
-      if (e.key === "e" || e.key === "E") handleDecide("exclude");
-      if (e.key === "?") handleDecide("maybe");
-      if (e.key === "Enter" && decision) submitDecision();
+      const k = e.key.toLowerCase();
+
+      // Exclusion mode: the reason panel is open, so letter keys pick the reason
+      // (PICOTT mnemonics) instead of the top-level decisions.
+      if (decision === "exclude") {
+        if (e.key === "Escape") { setDecision(null); setExclReason(null); return; }
+        const reason = EXCLUSION_REASONS.find((r) => r.key === k);
+        if (reason) { e.preventDefault(); setExclReason(reason.label); return; }
+        if (e.key === "Enter" && exclReason) submitDecision();
+        return;
+      }
+
+      if (k === "i") handleDecide("include");
+      else if (k === "e") handleDecide("exclude");
+      else if (e.key === "?") handleDecide("maybe");
+      else if (e.key === "Enter" && decision) submitDecision();
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -307,26 +323,41 @@ export default function ScreeningPage() {
                       }}
                     >
                       <div
-                        className="text-xs font-semibold uppercase tracking-wider mb-2"
+                        className="text-xs font-semibold uppercase tracking-wider mb-2 flex items-center justify-between"
                         style={{ color: "#F87171" }}
                       >
-                        Exclusion reason
+                        <span>Exclusion reason</span>
+                        <span className="font-normal normal-case tracking-normal" style={{ color: "rgba(var(--ink),0.28)" }}>
+                          press the key · <kbd className="font-mono">Esc</kbd> cancels
+                        </span>
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {EXCLUSION_REASONS.map((r) => (
                           <button
-                            key={r}
-                            onClick={() => setExclReason(r)}
-                            className="px-2.5 py-1 rounded-full text-xs transition-all border-0"
+                            key={r.label}
+                            onClick={() => setExclReason(r.label)}
+                            className="px-2.5 py-1 rounded-full text-xs transition-all border-0 inline-flex items-center gap-1.5"
                             style={{
                               background:
-                                exclReason === r
+                                exclReason === r.label
                                   ? "rgba(248,113,113,0.18)"
                                   : "rgba(var(--ink),0.05)",
-                              color: exclReason === r ? "#F87171" : "rgba(var(--ink),0.48)",
+                              color: exclReason === r.label ? "#F87171" : "rgba(var(--ink),0.48)",
                             }}
                           >
-                            {r}
+                            <kbd
+                              className="font-mono uppercase"
+                              style={{
+                                fontSize: 9,
+                                padding: "1px 4px",
+                                borderRadius: 3,
+                                border: "1px solid rgba(var(--ink),0.12)",
+                                background: "rgba(var(--ink),0.06)",
+                              }}
+                            >
+                              {r.key}
+                            </kbd>
+                            {r.label}
                           </button>
                         ))}
                       </div>
