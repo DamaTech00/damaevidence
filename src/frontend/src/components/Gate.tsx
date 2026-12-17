@@ -220,7 +220,7 @@ export default function Gate({ children }: { children: React.ReactNode }) {
             marginTop: 18,
           }}
         >
-          © 2026 Fernanda Damasceno de Souza · Confidential
+          © 2026 Fernanda Damasceno de Souza · AGPL-3.0
         </p>
       </form>
     </div>

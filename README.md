@@ -134,23 +134,36 @@ damaevidence/
 
 ---
 
-## Founded By
+## Author
 
-[Fernanda Damasceno de Souza](https://github.com/ferdamas96) — physician-in-training, researcher, and the first Dama user.
+[Fernanda Damasceno de Souza](https://github.com/DamaTech00) — physician-in-training, researcher, and the first Dama user.
+ORCID: [0009-0001-8579-6436](https://orcid.org/0009-0001-8579-6436)
 
 ---
 
-## License & Confidentiality
+## Citing Dama
 
-**Proprietary — All Rights Reserved.** © 2026 Fernanda Damasceno de Souza.
+If Dama supports a review you publish, please cite it. Machine-readable metadata is in [CITATION.cff](CITATION.cff); GitHub renders a ready-made citation under **Cite this repository** in the sidebar.
 
-This is private, confidential software. No permission is granted to use, copy, modify, distribute, or reverse-engineer the source code without prior written consent of the author. A publicly hosted demo, if any, is for viewing only and grants no rights over the source. See [LICENSE](LICENSE).
+---
 
-> For academic evaluation or research collaboration, contact the author. Access is shared in confidence and conveys no ownership or license.
+## Contributing
+
+Issues and pull requests are welcome — bug reports, methodological corrections and parser fixes especially. Open an issue before starting substantial work so we can agree on the approach.
+
+---
+
+## License
+
+**GNU Affero General Public License v3.0** — © 2026 Fernanda Damasceno de Souza. See [LICENSE](LICENSE).
+
+You may use, study, modify and redistribute this software, including commercially. In return, derivative works must carry the same licence, and **if you run a modified version as a network service, you must make your source available to its users**. That last clause is what distinguishes the AGPL from the ordinary GPL, and it is deliberate: Dama is meant to stay open for the researchers who depend on it.
+
+Copyright remains with the author, who can license the same code under different terms on request. See [AUTHORSHIP.md](AUTHORSHIP.md) for authorship, provenance and collaboration terms.
 
 ---
 
 ## Questions?
 
-**Email:** fer.damas96@gmail.com  
-**GitHub:** [@ferdamas96](https://github.com/ferdamas96)
+**Email:** fer.damas96@gmail.com
+**GitHub:** [@DamaTech00](https://github.com/DamaTech00)

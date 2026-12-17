@@ -5,8 +5,8 @@ Build verificado: `NEXT_PUBLIC_DEMO_MODE=true npm run build` → ✓ compila lim
 
 ## Passos na Vercel (uma vez)
 
-1. Entrar em https://vercel.com com a conta do GitHub (`ferdamas96`).
-2. **Add New → Project** → importar o repositório `ferdamas96/damaevidence`.
+1. Entrar em https://vercel.com com a conta do GitHub (`DamaTech00`).
+2. **Add New → Project** → importar o repositório `DamaTech00/damaevidence`.
 3. Em **Root Directory**, escolher: `src/frontend`
    (o app Next.js fica nessa subpasta — sem isso o build falha).
 4. Framework: **Next.js** (detecta sozinho). Build/Output: padrão.
