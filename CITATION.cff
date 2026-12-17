@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+title: "Dama Evidence: an open-source platform for AI-assisted systematic review and evidence synthesis"
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+authors:
+  - given-names: Fernanda
+    family-names: Damasceno de Souza
+    email: fer.damas96@gmail.com
+    orcid: "https://orcid.org/0009-0001-8579-6436"
+    affiliation: "Universidade Municipal de São Caetano do Sul (USCS)"
+repository-code: "https://github.com/DamaTech00/damaevidence"
+abstract: >-
+  Dama Evidence is a self-hostable platform for systematic reviews and evidence
+  synthesis. It supports reference import and deduplication from multiple
+  databases, blinded title/abstract screening with recorded exclusion reasons,
+  conflict resolution between reviewers, full-text review, data extraction,
+  risk-of-bias and GRADE assessment, statistical analysis and automated PRISMA
+  flow diagrams. Large language models act as a methodological co-pilot rather
+  than a replacement for human judgement, and AI-assisted decisions are tracked
+  separately from human decisions for transparent reporting.
+keywords:
+  - systematic review
+  - meta-analysis
+  - evidence synthesis
+  - PRISMA
+  - GRADE
+  - risk of bias
+  - screening
+  - artificial intelligence
+  - research software
+  - open science
+license: AGPL-3.0-or-later
+version: 0.1.0
+date-released: "2026-12-17"

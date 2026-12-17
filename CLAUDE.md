@@ -6,7 +6,7 @@ Technical roadmap, architecture decisions, and AI automation priorities for Clau
 
 ## Project Context
 
-**Dama** is a proprietary evidence synthesis platform for researchers conducting systematic reviews. It combines human judgment with AI-assisted methodology (Claude API) for:
+**Dama** is an open-source (AGPL-3.0) evidence synthesis platform for researchers conducting systematic reviews. It combines human judgment with AI-assisted methodology (Claude API) for:
 - Study screening (title/abstract + full-text review)
 - Data extraction from research papers
 - Quality assessments (GRADE, Risk of Bias)
@@ -288,7 +288,7 @@ Before shipping to production:
 
 **Author:** Fernanda Damasceno de Souza  
 **Email:** fer.damas96@gmail.com  
-**GitHub:** [@ferdamas96](https://github.com/ferdamas96)
+**GitHub:** [@DamaTech00](https://github.com/DamaTech00)
 
 For architecture questions, see `docs/ARCHITECTURE.md`.  
 For API details, see `docs/CLAUDE_INTEGRATION.md`.

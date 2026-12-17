@@ -62,7 +62,6 @@ src/frontend/
 │   │           ├── radar/page.tsx
 │   │           └── latex/page.tsx
 │   ├── components/          # React components
-│   │   ├── Gate.tsx         # Password gate
 │   │   └── layout/
 │   │       ├── Sidebar.tsx
 │   │       ├── ThemeToggle.tsx

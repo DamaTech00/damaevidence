@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/auth";
-import Gate from "@/components/Gate";
 
 export const metadata: Metadata = {
   title: "Dama Evidence",
@@ -21,9 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="h-full overflow-hidden">
-        <Gate>
-          <AuthProvider>{children}</AuthProvider>
-        </Gate>
+        <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
   );

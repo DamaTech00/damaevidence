@@ -11,7 +11,7 @@ Paste a template, fill the blanks, and the model inherits the project's invarian
 ## 0. Core context block (paste at the top of any task prompt)
 
 ```
-This is Dama Evidence — a proprietary evidence-synthesis platform.
+This is Dama Evidence — an open-source (AGPL-3.0) evidence-synthesis platform.
 Stack: FastAPI (Python, async, SQLAlchemy+asyncpg+Alembic) backend, Next.js 15 +
 TypeScript frontend, PostgreSQL, Claude API. Repo branch is `master`.
 
@@ -22,7 +22,7 @@ Hard rules:
 - Frontend has a DEMO mode: NEXT_PUBLIC_DEMO_MODE swaps the real API for mocks
   (src/lib/api.ts). Anything touching data flow must work with demo OFF.
 - Respect existing UX patterns; don't restyle (tailwind.config is off-limits).
-- This is IP I intend to protect — don't paste proprietary logic into public
+- The code is public under AGPL-3.0; still avoid pasting unpublished research data into public
   issues, commits, or external services.
 ```
 

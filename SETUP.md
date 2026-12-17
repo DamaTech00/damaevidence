@@ -15,7 +15,7 @@ Get Dama running locally in **5 minutes** with Docker, or **10 minutes** with ma
 
 1. **Clone the repo**
    ```bash
-   git clone https://github.com/ferdamas96/damaevidence.git
+   git clone https://github.com/DamaTech00/damaevidence.git
    cd damaevidence
    ```
 
