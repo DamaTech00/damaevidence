@@ -23,20 +23,32 @@ Dev mode (GOOGLE_CLIENT_ID not set):
   → issues a real JWT for any email (never in production).
 """
 
+import hashlib
+import secrets
 import uuid
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import RedirectResponse
 from jose import JWTError
-from sqlalchemy import select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.core.deps import get_current_user
 from app.core.security import create_token_pair, decode_token
 from app.database import get_db
+from app.models.login_token import LoginToken
 from app.models.user import User
-from app.schemas.auth import TokenRefreshRequest, TokenResponse, UserMe
+from app.schemas.auth import (
+    MagicLinkRequest,
+    MagicLinkRequestResponse,
+    MagicLinkVerifyRequest,
+    TokenRefreshRequest,
+    TokenResponse,
+    UserMe,
+)
+from app.services.email import EmailDeliveryError, send_magic_link
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -207,6 +219,135 @@ async def dev_login(
     user = await _upsert_user(db, google_sub=None, email=email, name=name, avatar_url=None)
     tokens = create_token_pair(user.id)
     return TokenResponse(**tokens)
+
+
+# ── Magic link (passwordless sign-in) ─────────────────────────────────────────
+
+def _hash_token(raw: str) -> str:
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _normalise_email(raw: str) -> str:
+    return raw.strip().lower()
+
+
+@router.post(
+    "/magic-link/request",
+    response_model=MagicLinkRequestResponse,
+    summary="Email a single-use sign-in link",
+)
+async def request_magic_link(
+    payload: MagicLinkRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Always answers the same way, whether or not the address has an account.
+    Anything else would turn this endpoint into a way of discovering who is
+    registered.
+    """
+    email = _normalise_email(str(payload.email))
+    generic = MagicLinkRequestResponse()
+
+    q = await db.execute(select(User).where(User.email == email))
+    user = q.scalar_one_or_none()
+
+    if user is None and not settings.magic_link_allow_signup:
+        return generic
+
+    now = datetime.now(timezone.utc)
+
+    pending = await db.execute(
+        select(func.count())
+        .select_from(LoginToken)
+        .where(
+            LoginToken.email == email,
+            LoginToken.used_at.is_(None),
+            LoginToken.expires_at > now,
+        )
+    )
+    if (pending.scalar_one() or 0) >= settings.magic_link_max_pending:
+        # Someone is hammering the endpoint, or the person clicked twice too
+        # many times. The links already sent are still valid.
+        return generic
+
+    raw_token = secrets.token_urlsafe(32)
+    ttl = settings.magic_link_ttl_minutes
+
+    db.add(
+        LoginToken(
+            email=email,
+            token_hash=_hash_token(raw_token),
+            expires_at=now + timedelta(minutes=ttl),
+        )
+    )
+    await db.commit()
+
+    link = f"{settings.frontend_url}/auth/magic?token={raw_token}"
+
+    try:
+        send_magic_link(email, link, ttl)
+    except EmailDeliveryError as exc:
+        # The account is not the problem — the mail setup is. Say so, because
+        # silently swallowing this makes sign-in look broken for no reason.
+        raise HTTPException(
+            status_code=503,
+            detail=f"Could not send the sign-in email: {exc}",
+        ) from exc
+
+    if settings.is_dev and settings.email_transport == "console":
+        return MagicLinkRequestResponse(dev_link=link)
+    return generic
+
+
+@router.post(
+    "/magic-link/verify",
+    response_model=TokenResponse,
+    summary="Redeem a sign-in link and receive a token pair",
+)
+async def verify_magic_link(
+    payload: MagicLinkVerifyRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    token_hash = _hash_token(payload.token)
+    now = datetime.now(timezone.utc)
+
+    q = await db.execute(select(LoginToken).where(LoginToken.token_hash == token_hash))
+    record = q.scalar_one_or_none()
+
+    invalid = HTTPException(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        detail="This sign-in link is no longer valid. Request a new one.",
+    )
+
+    if record is None or record.used_at is not None or record.expires_at <= now:
+        raise invalid
+
+    record.used_at = now
+
+    q = await db.execute(select(User).where(User.email == record.email))
+    user = q.scalar_one_or_none()
+
+    if user is None:
+        if not settings.magic_link_allow_signup:
+            raise invalid
+        user = User(email=record.email, name=record.email.split("@")[0], avatar_url=None)
+        db.add(user)
+        await db.flush()
+
+    # Any other link sitting in that person's inbox is now dead.
+    await db.execute(
+        update(LoginToken)
+        .where(
+            LoginToken.email == record.email,
+            LoginToken.used_at.is_(None),
+        )
+        .values(used_at=now)
+    )
+
+    await db.commit()
+    await db.refresh(user)
+
+    return TokenResponse(**create_token_pair(user.id))
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
