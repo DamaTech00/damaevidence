@@ -110,6 +110,7 @@ export function Sidebar({ project, stats }: SidebarProps) {
           />
           <NavItem label="Extraction" href={`/dashboard/${project.id}/extraction`} active={isActive("extraction")} />
           <NavItem label="Analysis" href={`/dashboard/${project.id}/analysis`} active={isActive("analysis")} />
+          <NavItem label="Meta suggestions" href={`/dashboard/${project.id}/meta-suggestions`} active={isActive("meta-suggestions")} />
           <NavItem label="Manuscript" href={`/dashboard/${project.id}/manuscript`} active={isActive("manuscript")} />
         </div>
 
@@ -120,6 +121,7 @@ export function Sidebar({ project, stats }: SidebarProps) {
             Publication
           </div>
           <NavItem label="Radar" href={`/dashboard/${project.id}/radar`} aiBadge active={isActive("radar")} />
+          <NavItem label="Chart by voice" href={`/dashboard/${project.id}/voice-chart`} active={isActive("voice-chart")} />
           <NavItem label="Graphical Abstract" href={`/dashboard/${project.id}/graphical`} active={isActive("graphical")} />
           <NavItem label="Poster" href={`/dashboard/${project.id}/poster`} active={isActive("poster")} />
           <NavItem label="LaTeX" href={`/dashboard/${project.id}/latex`} active={isActive("latex")} />
@@ -136,6 +138,9 @@ export function Sidebar({ project, stats }: SidebarProps) {
             href={`/dashboard/${project.id}`}
             active={pathname === `/dashboard/${project.id}`}
           />
+          <NavItem label="Invite team" href={`/dashboard/${project.id}/team`} active={isActive("/team")} />
+          <NavItem label="Congress radar" href="/congresses" active={false} />
+          <NavItem label="AI connections" href="/settings/ai" active={false} />
           <NavItem
             label="Chat"
             href={`/dashboard/${project.id}/chat`}

@@ -1,6 +1,6 @@
 # Bring your own AI
 
-Users connect their own model through the API (`/ai/connections`; the settings screen in the frontend is not built yet). Supported: Anthropic (Claude), OpenAI, xAI (Grok), Google (Gemini), OpenRouter (hundreds of models, including Codex-class ones), Ollama (local) and any OpenAI-compatible endpoint.
+Users connect their own model through the API (`/ai/connections`) or the screen at `/settings/ai`. Supported: Anthropic (Claude), OpenAI, xAI (Grok), Google (Gemini), OpenRouter (hundreds of models, including Codex-class ones), Ollama (local) and any OpenAI-compatible endpoint.
 
 Order used by AI features: the user's default connection → the server's `ANTHROPIC_API_KEY` → offline mock (rule-based, no model).
 
