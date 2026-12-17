@@ -110,6 +110,12 @@ export interface TokenResponse {
   token_type: string;
 }
 
+export interface MagicLinkRequestResponse {
+  detail: string;
+  /** Only set when the backend runs the console email transport in dev. */
+  dev_link?: string | null;
+}
+
 export interface Project {
   id: string;
   name: string;
@@ -298,6 +304,10 @@ const realApi = {
     refresh: (refresh_token: string) =>
       post<TokenResponse>("/auth/refresh", { refresh_token }),
     googleLoginUrl: () => `${BASE}/auth/google/login`,
+    requestMagicLink: (email: string) =>
+      post<MagicLinkRequestResponse>("/auth/magic-link/request", { email }),
+    verifyMagicLink: (token: string) =>
+      post<TokenResponse>("/auth/magic-link/verify", { token }),
   },
 
   projects: {
