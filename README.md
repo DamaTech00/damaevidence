@@ -74,16 +74,18 @@ See [SETUP.md](./SETUP.md) for detailed instructions.
 
 ---
 
-## Compared to Existing Tools
+## Where Dama Fits
 
-|  | Rayyan | Covidence | RevMan | **Dama** |
-|---|---|---|---|---|
-| Self-hostable | ❌ | ❌ | ❌ | ✅ |
-| PICOTT overlay | ❌ | ❌ | ❌ | ✅ |
-| AI conflict analysis | ❌ | ❌ | ❌ | ✅ |
-| Full-text AI chat | ❌ | ❌ | ❌ | ✅ |
-| Integrated stats | ❌ | ❌ | ✅ | ✅ |
-| PRISMA automation | partial | partial | ✅ | ✅ |
+Rayyan, Covidence and RevMan are mature tools and each does its job well — this is not a replacement for them. Dama exists because of four things a reviewer working alone, or on a shoestring budget, keeps running into:
+
+- **Runs on your own infrastructure.** Clone it, `docker-compose up`, and the protocol, the PDFs and the screening decisions never leave your machine. No seat licence, no per-review fee, no vendor holding the data of an unpublished review.
+- **The protocol stays on screen.** Every article card carries a PICOTT overlay that highlights what matches the protocol and what does not, so inclusion criteria are applied rather than remembered.
+- **Disagreements get explained, not just counted.** When two reviewers diverge, Dama drafts an analysis of *why* — which criterion each one appears to have weighted — and the arbiter decides from there.
+- **Questions you can ask the paper.** Full-text chat over an uploaded PDF, with answers pointing back at the passage, for the methodological details that never make it into the abstract.
+
+And one commitment that matters for reproducibility: **AI-assisted decisions are recorded separately from human decisions**, so a review done in Dama can report exactly where a model was involved.
+
+If you need an established, supported, institutionally-procured platform today, use one of the tools above. Dama is for people who want the pipeline open, inspectable and on their own terms.
 
 ---
 
