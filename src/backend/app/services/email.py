@@ -178,3 +178,32 @@ def send_magic_link(to: str, link: str, ttl_minutes: int) -> None:
 </html>
 """
     send_email(to, subject, text, html)
+
+
+# ── Project invitation message ───────────────────────────────────────────────
+
+def send_project_invitation(
+    to: str, project_name: str, inviter_name: str, role: str, link: str
+) -> None:
+    """Tell someone they were invited. The link only opens the sign-in page:
+    access is granted when that address signs in, never by the link itself."""
+    from html import escape
+
+    subject = f"{inviter_name} invited you to a review on Dama"
+    text = (
+        f"{inviter_name} invited you to join the review \"{project_name}\" "
+        f"as {role}.\n\n"
+        f"Sign in with this email address to accept:\n{link}\n\n"
+        "If you do not know this person, ignore this message.\n"
+    )
+    html = (
+        "<!doctype html><html><body style=\"font-family:-apple-system,Segoe UI,Arial,"
+        "sans-serif;padding:24px;\">"
+        f"<p><strong>{escape(inviter_name)}</strong> invited you to join the review "
+        f"<strong>{escape(project_name)}</strong> as <em>{escape(role)}</em>.</p>"
+        f"<p><a href=\"{escape(link, quote=True)}\">Sign in to accept</a></p>"
+        "<p style=\"color:#666;font-size:12px;\">Use this email address to sign in. "
+        "If you do not know this person, ignore this message.</p>"
+        "</body></html>"
+    )
+    send_email(to, subject, text, html)

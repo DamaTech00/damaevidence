@@ -40,6 +40,7 @@ from app.core.security import create_token_pair, decode_token
 from app.database import get_db
 from app.models.login_token import LoginToken
 from app.models.user import User
+from app.services import invitations as invitation_svc
 from app.schemas.auth import (
     MagicLinkRequest,
     MagicLinkRequestResponse,
@@ -252,7 +253,9 @@ async def request_magic_link(
     user = q.scalar_one_or_none()
 
     if user is None and not settings.magic_link_allow_signup:
-        return generic
+        # Invite-only, except for an address a PI has invited to a project.
+        if not await invitation_svc.has_pending(db, email):
+            return generic
 
     now = datetime.now(timezone.utc)
 
@@ -299,6 +302,11 @@ async def request_magic_link(
     return generic
 
 
+def _aware(dt: datetime) -> datetime:
+    """SQLite (tests) returns naive datetimes; PostgreSQL returns aware ones."""
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
 @router.post(
     "/magic-link/verify",
     response_model=TokenResponse,
@@ -319,7 +327,7 @@ async def verify_magic_link(
         detail="This sign-in link is no longer valid. Request a new one.",
     )
 
-    if record is None or record.used_at is not None or record.expires_at <= now:
+    if record is None or record.used_at is not None or _aware(record.expires_at) <= now:
         raise invalid
 
     record.used_at = now
@@ -328,11 +336,14 @@ async def verify_magic_link(
     user = q.scalar_one_or_none()
 
     if user is None:
-        if not settings.magic_link_allow_signup:
+        if not settings.magic_link_allow_signup and not await invitation_svc.has_pending(db, record.email):
             raise invalid
         user = User(email=record.email, name=record.email.split("@")[0], avatar_url=None)
         db.add(user)
         await db.flush()
+
+    # Anyone invited to a project gets the membership the moment they sign in.
+    await invitation_svc.accept_for_user(db, user)
 
     # Any other link sitting in that person's inbox is now dead.
     await db.execute(
@@ -389,6 +400,7 @@ async def _upsert_user(
         db.add(user)
         await db.flush()
 
+    await invitation_svc.accept_for_user(db, user)
     await db.commit()
     await db.refresh(user)
     return user

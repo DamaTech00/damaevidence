@@ -15,7 +15,9 @@ import uuid
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.access import require_member
 from app.core.deps import get_current_user_id
+from app.models.project import ProjectRole
 from app.database import get_db
 from app.schemas.imports import ImportResultSchema
 from app.services.import_pipeline import (
@@ -52,6 +54,7 @@ async def import_references(
     - `.bib` — BibTeX (Mendeley, Zotero, EndNote)
     - `.csv` — CSV export (PubMed MyNCBI, Scopus, generic)
     """
+    await require_member(db, project_id, user_id, ProjectRole.pi)
     if not files:
         raise HTTPException(status_code=422, detail="At least one file is required")
 

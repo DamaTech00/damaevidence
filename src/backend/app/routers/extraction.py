@@ -32,6 +32,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.config import settings
+from app.core.access import require_member
+from app.services.crypto import EncryptionUnavailable
+from app.services.llm import LLMError, resolve_llm
 from app.core.deps import get_current_user_id
 from app.database import get_db
 from app.models.article import Article
@@ -57,12 +60,14 @@ router = APIRouter(prefix="/projects/{project_id}", tags=["extraction"])
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
-async def _assert_member(db: AsyncSession, project_id: uuid.UUID, user_id: uuid.UUID) -> Project:
-    q = await db.execute(
-        select(Project)
-        .join(ProjectMember, ProjectMember.project_id == Project.id)
-        .where(and_(Project.id == project_id, ProjectMember.user_id == user_id))
-    )
+async def _assert_member(
+    db: AsyncSession,
+    project_id: uuid.UUID,
+    user_id: uuid.UUID,
+    min_role: ProjectRole = ProjectRole.observer,
+) -> Project:
+    await require_member(db, project_id, user_id, min_role)
+    q = await db.execute(select(Project).where(Project.id == project_id))
     project = q.scalar_one_or_none()
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
@@ -83,6 +88,14 @@ async def _assert_pi(db: AsyncSession, project_id: uuid.UUID, user_id: uuid.UUID
     if not q.scalar_one_or_none():
         raise HTTPException(status_code=403, detail="Only the PI can manage the extraction template")
     return project
+
+
+async def _llm_or_502(db: AsyncSession, user_id: uuid.UUID, purpose: str = "fast"):
+    """The caller's chosen model, or None (offline mock). Config problems become 502s."""
+    try:
+        return await resolve_llm(db, user_id, purpose=purpose)
+    except (LLMError, EncryptionUnavailable) as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
 
 
 async def _get_or_create_template(db: AsyncSession, project_id: uuid.UUID) -> ExtractionTemplate:
@@ -304,7 +317,7 @@ async def upsert_extraction(
     db: AsyncSession = Depends(get_db),
     user_id: uuid.UUID = Depends(get_current_user_id),
 ):
-    await _assert_member(db, project_id, user_id)
+    await _assert_member(db, project_id, user_id, ProjectRole.reviewer)
     tmpl = await _get_or_create_template(db, project_id)
     await db.flush()
 
@@ -351,7 +364,7 @@ async def update_extraction(
     db: AsyncSession = Depends(get_db),
     user_id: uuid.UUID = Depends(get_current_user_id),
 ):
-    await _assert_member(db, project_id, user_id)
+    await _assert_member(db, project_id, user_id, ProjectRole.reviewer)
     tmpl = await _get_or_create_template(db, project_id)
     await db.flush()
 
@@ -387,7 +400,7 @@ async def confirm_extraction(
     db: AsyncSession = Depends(get_db),
     user_id: uuid.UUID = Depends(get_current_user_id),
 ):
-    await _assert_member(db, project_id, user_id)
+    await _assert_member(db, project_id, user_id, ProjectRole.reviewer)
     tmpl = await _get_or_create_template(db, project_id)
     await db.flush()
 
@@ -414,11 +427,13 @@ async def ai_prefill(
     db: AsyncSession = Depends(get_db),
     user_id: uuid.UUID = Depends(get_current_user_id),
 ):
-    project = await _assert_member(db, project_id, user_id)
+    project = await _assert_member(db, project_id, user_id, ProjectRole.reviewer)
     tmpl = await _get_or_create_template(db, project_id)
     await db.flush()
 
-    art_q = await db.execute(select(Article).where(Article.id == article_id))
+    art_q = await db.execute(
+        select(Article).where(and_(Article.id == article_id, Article.project_id == project_id))
+    )
     article = art_q.scalar_one_or_none()
     if not article:
         raise HTTPException(status_code=404, detail="Article not found")
@@ -426,11 +441,12 @@ async def ai_prefill(
     proj_q = await db.execute(select(Project).where(Project.id == project_id))
     proj = proj_q.scalar_one_or_none()
 
+    llm = await _llm_or_502(db, user_id)
     extracted_data = await ai_prefill_extraction(
         article=article,
         template_fields=tmpl.fields,
         picott=proj.picott if proj else None,
-        anthropic_api_key=settings.anthropic_api_key,
+        llm=llm,
     )
 
     # Upsert extraction with AI data
@@ -466,11 +482,13 @@ async def ai_rob2(
     db: AsyncSession = Depends(get_db),
     user_id: uuid.UUID = Depends(get_current_user_id),
 ):
-    await _assert_member(db, project_id, user_id)
+    await _assert_member(db, project_id, user_id, ProjectRole.reviewer)
     tmpl = await _get_or_create_template(db, project_id)
     await db.flush()
 
-    art_q = await db.execute(select(Article).where(Article.id == article_id))
+    art_q = await db.execute(
+        select(Article).where(and_(Article.id == article_id, Article.project_id == project_id))
+    )
     article = art_q.scalar_one_or_none()
     if not article:
         raise HTTPException(status_code=404, detail="Article not found")
@@ -478,10 +496,11 @@ async def ai_rob2(
     extr = await _get_my_extraction(db, tmpl.id, article_id, project_id, user_id)
     current_data = extr.data if extr else {}
 
+    llm = await _llm_or_502(db, user_id, purpose="analysis")
     rob2 = await ai_rob2_assessment(
         article=article,
         extraction_data=current_data,
-        anthropic_api_key=settings.anthropic_api_key,
+        llm=llm,
     )
 
     if extr:

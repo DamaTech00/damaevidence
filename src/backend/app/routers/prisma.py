@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.access import require_member
 from app.core.deps import get_current_user_id
 from app.database import get_db
 from app.models.project import Project, ProjectMember, ProjectRole
@@ -32,13 +33,13 @@ router = APIRouter(prefix="/projects/{project_id}/prisma", tags=["prisma"])
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
 async def _get_project(
-    db: AsyncSession, project_id: uuid.UUID, user_id: uuid.UUID
+    db: AsyncSession,
+    project_id: uuid.UUID,
+    user_id: uuid.UUID,
+    min_role: ProjectRole = ProjectRole.observer,
 ) -> Project:
-    q = await db.execute(
-        select(Project)
-        .join(ProjectMember, ProjectMember.project_id == Project.id)
-        .where(and_(Project.id == project_id, ProjectMember.user_id == user_id))
-    )
+    await require_member(db, project_id, user_id, min_role)
+    q = await db.execute(select(Project).where(Project.id == project_id))
     project = q.scalar_one_or_none()
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
@@ -167,7 +168,7 @@ async def set_meta_analysis_count(
     the PI defines which included studies go into the forest plot.
     This endpoint stores that number for the PRISMA diagram.
     """
-    project = await _get_project(db, project_id, user_id)
+    project = await _get_project(db, project_id, user_id, ProjectRole.reviewer)
 
     # Verify PI
     q = await db.execute(

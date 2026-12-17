@@ -25,7 +25,9 @@ from app.core.deps import get_current_user_id
 from app.database import get_db
 from app.models.article import Article
 from app.models.decision import Decision, DecisionValue
-from app.models.project import ProjectMember
+from app.core.access import require_member
+from app.services.llm import LLMError, resolve_llm
+from app.models.project import ProjectMember, ProjectRole
 from app.schemas.article import ArticleOut
 from app.schemas.conflict import (
     ArbitrationRequest,
@@ -41,18 +43,12 @@ router = APIRouter(prefix="/projects/{project_id}", tags=["conflicts"])
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
 async def _assert_member(
-    db: AsyncSession, project_id: uuid.UUID, user_id: uuid.UUID
+    db: AsyncSession,
+    project_id: uuid.UUID,
+    user_id: uuid.UUID,
+    min_role: ProjectRole = ProjectRole.observer,
 ) -> None:
-    q = await db.execute(
-        select(ProjectMember).where(
-            and_(
-                ProjectMember.project_id == project_id,
-                ProjectMember.user_id == user_id,
-            )
-        )
-    )
-    if not q.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Project not found")
+    await require_member(db, project_id, user_id, min_role)
 
 
 async def _get_conflict_pairs(
@@ -233,7 +229,7 @@ async def arbitrate(
     db: AsyncSession = Depends(get_db),
     user_id: uuid.UUID = Depends(get_current_user_id),
 ):
-    await _assert_member(db, project_id, user_id)
+    await _assert_member(db, project_id, user_id, ProjectRole.reviewer)
 
     if body.decision == DecisionValue.exclude and not body.exclusion_reason:
         raise HTTPException(
@@ -287,12 +283,12 @@ async def ai_conflict_analysis(
     db: AsyncSession = Depends(get_db),
     user_id: uuid.UUID = Depends(get_current_user_id),
 ):
-    from app.config import settings
-
     await _assert_member(db, project_id, user_id)
 
     # Fetch article + decisions
-    art_q = await db.execute(select(Article).where(Article.id == article_id))
+    art_q = await db.execute(
+        select(Article).where(and_(Article.id == article_id, Article.project_id == project_id))
+    )
     article = art_q.scalar_one_or_none()
     if not article:
         raise HTTPException(status_code=404, detail="Article not found")
@@ -318,11 +314,12 @@ async def ai_conflict_analysis(
 
     d_list = list(user_latest.values())[:2]
 
-    if not settings.anthropic_api_key:
-        # Return mock analysis in dev
+    llm = await resolve_llm(db, user_id, purpose="analysis")
+    if llm is None:
+        # No model connected: offline summary, no text leaves the server
         return {
             "analysis": (
-                f"[Dev mode — ANTHROPIC_API_KEY not set]\n\n"
+                f"[Offline — no AI connection saved; add one under Settings → AI]\n\n"
                 f"Reviewer 1 chose **{d_list[0].decision.value}**"
                 + (f" (reason: {d_list[0].exclusion_reason})" if d_list[0].exclusion_reason else "")
                 + f". Reviewer 2 chose **{d_list[1].decision.value}**"
@@ -333,8 +330,6 @@ async def ai_conflict_analysis(
             ),
             "recommendation": d_list[0].decision.value,
         }
-
-    import anthropic
 
     # Build the prompt
     picott_text = ""
@@ -369,15 +364,16 @@ Explain in 3–4 sentences why they likely diverged. \
 Then give a concrete recommendation (include / exclude / seek full-text) \
 with a one-sentence justification. Be direct and specific."""
 
-    client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
-    message = client.messages.create(
-        model="claude-opus-4-5",
-        max_tokens=400,
-        messages=[{"role": "user", "content": prompt}],
-    )
+    try:
+        result = await llm.complete(prompt, max_tokens=400)
+    except LLMError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+    await db.commit()  # records last_used_at on the connection
 
     return {
-        "analysis": message.content[0].text,
+        "analysis": result.text,
         "recommendation": None,  # extracted from text by frontend
-        "tokens_used": message.usage.input_tokens + message.usage.output_tokens,
+        "tokens_used": result.tokens_used,
+        "provider": result.provider,
+        "model": result.model,
     }

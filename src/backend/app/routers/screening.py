@@ -17,10 +17,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.access import require_member
 from app.core.deps import get_current_user_id
 from app.database import get_db
 from app.models.article import Article
 from app.models.decision import Decision
+from app.models.project import ProjectRole
 from app.schemas.article import ArticleListItem, ArticleOut
 from app.schemas.decision import DecisionCreate, DecisionOut
 from app.schemas.screening import NextArticleResponse, ScreeningStats
@@ -44,6 +46,7 @@ async def screening_stats(
     db: AsyncSession = Depends(get_db),
     user_id: uuid.UUID = Depends(get_current_user_id),
 ):
+    await require_member(db, project_id, user_id)
     return await svc.get_screening_stats(db, project_id, user_id, phase)
 
 
@@ -62,6 +65,7 @@ async def next_article(
     db: AsyncSession = Depends(get_db),
     user_id: uuid.UUID = Depends(get_current_user_id),
 ):
+    await require_member(db, project_id, user_id, ProjectRole.reviewer)
     stats = await svc.get_screening_stats(db, project_id, user_id, phase)
     article = await svc.get_next_article(db, project_id, user_id, phase)
     my_prev = None
@@ -98,6 +102,8 @@ async def submit_decision(
     db: AsyncSession = Depends(get_db),
     user_id: uuid.UUID = Depends(get_current_user_id),
 ):
+    await require_member(db, project_id, user_id, ProjectRole.reviewer)
+
     # Validate article belongs to project
     art_q = await db.execute(
         select(Article).where(
@@ -147,6 +153,7 @@ async def list_articles(
     db: AsyncSession = Depends(get_db),
     user_id: uuid.UUID = Depends(get_current_user_id),
 ):
+    await require_member(db, project_id, user_id)
     q = await db.execute(
         select(Article)
         .where(and_(Article.project_id == project_id, Article.is_duplicate == False))
@@ -173,6 +180,7 @@ async def get_article(
     db: AsyncSession = Depends(get_db),
     user_id: uuid.UUID = Depends(get_current_user_id),
 ):
+    await require_member(db, project_id, user_id)
     q = await db.execute(
         select(Article).where(
             and_(Article.id == article_id, Article.project_id == project_id)
