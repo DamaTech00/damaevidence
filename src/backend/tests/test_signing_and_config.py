@@ -41,7 +41,8 @@ async def test_image_endpoint_requires_a_valid_token(client):
 
 
 def test_production_refuses_development_defaults():
-    s = Settings(app_env="production")
+    # Ignore CI's test DATABASE_URL and verify the development default itself.
+    s = Settings(app_env="production", _env_file=None)
     problems = s.production_problems()
     assert any("SECRET_KEY" in p for p in problems)
     assert any("DATABASE_URL" in p for p in problems)
