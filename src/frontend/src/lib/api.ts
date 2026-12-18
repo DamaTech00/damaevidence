@@ -383,5 +383,166 @@ const realApi = {
   },
 };
 
+// ── Account-level features (AI connections, team, congresses, voice charts) ──
+// These need the real backend; there is no mock for them.
+
+export const DEMO_MODE = DEMO;
+
+export interface AIProvider {
+  id: string;
+  label: string;
+  needs_key: boolean;
+  needs_model: boolean;
+  needs_base_url: boolean;
+  default_base_url: string | null;
+  local: boolean;
+  available: boolean;
+}
+
+export interface AIConnection {
+  id: string;
+  provider: string;
+  label: string;
+  key_saved: boolean;
+  key_hint: string | null;
+  model: string | null;
+  base_url: string | null;
+  is_default: boolean;
+  last_used_at: string | null;
+}
+
+export interface AIConnectionInput {
+  provider: string;
+  label?: string;
+  api_key?: string;
+  model?: string;
+  base_url?: string;
+  make_default?: boolean;
+}
+
+export interface Congress {
+  id: string;
+  name: string;
+  organizer: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  location: string | null;
+  format: string | null;
+  abstract_deadline: string | null;
+  registration_deadline: string | null;
+  topics: string[] | null;
+  official_url: string;
+  status: "confirmed" | "to_verify";
+  verified_at: string | null;
+  notes: string | null;
+  days_to_abstract_deadline: number | null;
+  watching: boolean;
+}
+
+export interface ChartSpec {
+  template: string;
+  title?: string | null;
+  x_label?: string | null;
+  favours_left?: string | null;
+  favours_right?: string | null;
+  effect_measure?: string | null;
+  model?: "common" | "random" | null;
+  show_i2?: boolean | null;
+  show_weights?: boolean | null;
+  show_prediction_interval?: boolean | null;
+  sort_by?: string | null;
+  color_scheme?: string | null;
+  font_size?: number | null;
+  width_px?: number | null;
+  height_px?: number | null;
+  language?: "pt" | "en" | null;
+}
+
+export interface VoiceSpecResult {
+  spec: ChartSpec;
+  understood: string[];
+  ignored: string[];
+  used_ai: boolean;
+}
+
+export interface MetaInputs {
+  outcome_type: string;
+  k: number;
+  design: string;
+  i2?: number | null;
+  has_zero_cells: boolean;
+  rare_events: boolean;
+  same_scale: boolean;
+  clinical_heterogeneity: boolean;
+  has_rob_assessment: boolean;
+  pre_specified_subgroups: boolean;
+}
+
+export interface MetaSuggestion {
+  id: string;
+  category: string;
+  level: "recommended" | "consider" | "warning";
+  title: string;
+  why: string;
+  r_snippet: string | null;
+}
+
+export interface Invitation {
+  id: string;
+  email: string;
+  role: "reviewer" | "observer" | "pi";
+  expires_at: string;
+  created_at: string;
+}
+
+const put = <T>(path: string) => req<T>(path, { method: "PUT" });
+
+export const apiExtra = {
+  ai: {
+    providers: () => get<AIProvider[]>("/ai/providers"),
+    list: () => get<AIConnection[]>("/ai/connections"),
+    create: (body: AIConnectionInput) => post<AIConnection>("/ai/connections", body),
+    test: (id: string) => post<{ ok: boolean; provider: string; model: string }>(`/ai/connections/${id}/test`),
+    makeDefault: (id: string) => req<AIConnection>(`/ai/connections/${id}/default`, { method: "PATCH" }),
+    remove: (id: string) => del(`/ai/connections/${id}`),
+  },
+  congresses: {
+    radar: (horizonDays = 180) => get<Congress[]>(`/congresses/radar?horizon_days=${horizonDays}`),
+    list: (params: { q?: string; topic?: string; upcoming_only?: boolean } = {}) => {
+      const qs = new URLSearchParams();
+      if (params.q) qs.set("q", params.q);
+      if (params.topic) qs.set("topic", params.topic);
+      if (params.upcoming_only === false) qs.set("upcoming_only", "false");
+      const s = qs.toString();
+      return get<Congress[]>(`/congresses${s ? `?${s}` : ""}`);
+    },
+    watch: (id: string) => put<void>(`/congresses/${id}/watch`),
+    unwatch: (id: string) => del(`/congresses/${id}/watch`),
+  },
+  charts: {
+    templates: () => get<{ id: string; label: string }[]>("/charts/templates"),
+    voiceSpec: (transcript: string, opts: { current?: ChartSpec | null; use_ai?: boolean } = {}) =>
+      post<VoiceSpecResult>("/charts/voice-spec", { transcript, ...opts }),
+  },
+  analysis: {
+    metaSuggestions: (body: MetaInputs) =>
+      post<{ suggestions: MetaSuggestion[]; disclaimer: string }>("/analysis/meta-suggestions", body),
+  },
+  team: {
+    invite: (projectId: string, email: string, role: "reviewer" | "observer") =>
+      post<{ status: string; email_sent: boolean }>(`/projects/${projectId}/invitations`, { email, role }),
+    invitations: (projectId: string) => get<Invitation[]>(`/projects/${projectId}/invitations`),
+    revoke: (projectId: string, id: string) => del(`/projects/${projectId}/invitations/${id}`),
+  },
+  account: {
+    exportData: () => get<Record<string, unknown>>("/account/export"),
+    remove: (confirmEmail: string, deleteSoleProjects: boolean) =>
+      req<void>("/account", {
+        method: "DELETE",
+        body: JSON.stringify({ confirm_email: confirmEmail, delete_sole_projects: deleteSoleProjects }),
+      }),
+  },
+};
+
 // In demo mode the app uses seeded mock data; otherwise the real backend.
 export const api = DEMO ? (mockApi as unknown as typeof realApi) : realApi;

@@ -11,6 +11,20 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://dama:dama_dev@localhost:5432/dama"
     secret_key: str = "dev-secret-change-in-production"
     anthropic_api_key: str = ""
+    # Fernet key used to encrypt AI provider keys users store in Dama.
+    # Generate one with:  python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+    data_encryption_key: str = ""
+    # Models used when the server's own Anthropic key answers (no user connection).
+    anthropic_model_analysis: str = "claude-sonnet-5-5"
+    anthropic_model_fast: str = "claude-haiku-5-5"
+    # Let users point Dama at localhost / private-network model servers (Ollama,
+    # LM Studio). Always on in development; off by default elsewhere because a
+    # user-supplied URL the server calls is an SSRF vector.
+    allow_local_ai_endpoints: bool = False
+    # Emails allowed to curate shared data such as the congress radar.
+    admin_emails: list[str] = []
+    # How long a signed link to a full-text image stays valid.
+    signed_url_ttl_seconds: int = 3600
     app_env: str = "development"
     allowed_origins: list[str] = ["http://localhost:3000", "http://localhost:5173"]
 
@@ -41,9 +55,24 @@ class Settings(BaseSettings):
     smtp_use_ssl: bool = False
     resend_api_key: str = ""
 
+    def production_problems(self) -> list[str]:
+        """Settings that must not reach a real deployment. Empty list = fine."""
+        problems: list[str] = []
+        if self.secret_key == "dev-secret-change-in-production" or len(self.secret_key) < 32:
+            problems.append("SECRET_KEY is the development default or shorter than 32 characters")
+        if self.database_url.endswith("dama_dev@localhost:5432/dama"):
+            problems.append("DATABASE_URL still points at the development database")
+        if any("localhost" in o for o in self.allowed_origins):
+            problems.append("ALLOWED_ORIGINS still lists localhost")
+        return problems
+
     @property
     def is_dev(self) -> bool:
         return self.app_env == "development"
+
+    @property
+    def local_ai_endpoints_allowed(self) -> bool:
+        return self.allow_local_ai_endpoints or self.is_dev
 
     @property
     def google_configured(self) -> bool:

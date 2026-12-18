@@ -34,11 +34,13 @@ from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
+from app.core.access import require_member
 from app.core.deps import get_current_user_id
+from app.core.signing import sign_markdown_images, verify_image
 from app.database import get_db
 from app.models.article import Article
 from app.models.fulltext import ConversionStatus, FullTextDocument
-from app.models.project import ProjectMember
+from app.models.project import ProjectRole
 from app.schemas.fulltext import FullTextContentOut, FullTextDocumentOut
 from app.services.pdf_converter import article_dir, convert_pdf, images_dir
 
@@ -47,15 +49,18 @@ router = APIRouter(tags=["fulltext"])
 MAX_PDF_MB = 50
 
 
-# ── Image serving (no auth — path includes article UUID) ─────────────────────
+# ── Image serving (signed, short-lived link — see core/signing.py) ────────────
 
 @router.get(
     "/api/fulltext/{article_id}/images/{filename}",
     include_in_schema=False,
 )
-async def serve_image(article_id: uuid.UUID, filename: str):
-    img_path = images_dir(article_id) / filename
-    if not img_path.exists():
+async def serve_image(article_id: uuid.UUID, filename: str, t: str = ""):
+    if not verify_image(article_id, filename, t):
+        raise HTTPException(status_code=403, detail="Link expired or invalid")
+    base = images_dir(article_id).resolve()
+    img_path = (base / filename).resolve()
+    if base not in img_path.parents or not img_path.is_file():
         raise HTTPException(status_code=404, detail="Image not found")
 
     ext = filename.rsplit(".", 1)[-1].lower()
@@ -69,14 +74,13 @@ async def serve_image(article_id: uuid.UUID, filename: str):
 
 # ── Member check helper ────────────────────────────────────────────────────────
 
-async def _assert_member(db: AsyncSession, project_id: uuid.UUID, user_id: uuid.UUID):
-    q = await db.execute(
-        select(ProjectMember).where(
-            and_(ProjectMember.project_id == project_id, ProjectMember.user_id == user_id)
-        )
-    )
-    if not q.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Project not found")
+async def _assert_member(
+    db: AsyncSession,
+    project_id: uuid.UUID,
+    user_id: uuid.UUID,
+    min_role: ProjectRole = ProjectRole.observer,
+):
+    await require_member(db, project_id, user_id, min_role)
 
 
 # ── Upload ────────────────────────────────────────────────────────────────────
@@ -96,7 +100,7 @@ async def upload_pdf(
     db: AsyncSession = Depends(get_db),
     user_id: uuid.UUID = Depends(get_current_user_id),
 ):
-    await _assert_member(db, project_id, user_id)
+    await _assert_member(db, project_id, user_id, ProjectRole.reviewer)
 
     # Validate article belongs to project
     art_q = await db.execute(
@@ -237,7 +241,9 @@ async def get_fulltext(
             status_code=404,
             detail="No full-text document uploaded yet for this article",
         )
-    return FullTextContentOut.model_validate(doc)
+    out = FullTextContentOut.model_validate(doc)
+    out.markdown = sign_markdown_images(out.markdown)
+    return out
 
 
 @router.get(

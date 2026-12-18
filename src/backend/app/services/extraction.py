@@ -14,6 +14,7 @@ from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.article import Article
+from app.services.llm import LLMClient
 from app.models.extraction import Extraction, ExtractionTemplate
 from app.models.project import Project
 
@@ -241,17 +242,16 @@ async def ai_prefill_extraction(
     article: Article,
     template_fields: list[dict],
     picott: dict | None,
-    anthropic_api_key: str,
+    llm: "LLMClient | None",
 ) -> dict[str, Any]:
     """
     Use Claude to extract structured data from article title + abstract.
     Returns a dict {field_key: extracted_value}.
     Values are best-effort — human must confirm.
     """
-    if not anthropic_api_key:
+    if llm is None:
         return _mock_prefill(template_fields)
 
-    import anthropic
     import json
 
     # Build field descriptions for the prompt
@@ -287,14 +287,7 @@ Return ONLY a valid JSON object with field keys as keys and extracted values as 
 
 JSON only, no explanation:"""
 
-    client = anthropic.Anthropic(api_key=anthropic_api_key)
-    message = client.messages.create(
-        model="claude-haiku-4-5",   # fast + cheap for structured extraction
-        max_tokens=1024,
-        messages=[{"role": "user", "content": prompt}],
-    )
-
-    raw = message.content[0].text.strip()
+    raw = (await llm.complete(prompt, max_tokens=1024)).text.strip()
 
     # Strip markdown code fences if present
     if raw.startswith("```"):
@@ -348,16 +341,15 @@ def _mock_prefill(fields: list[dict]) -> dict[str, Any]:
 async def ai_rob2_assessment(
     article: Article,
     extraction_data: dict,
-    anthropic_api_key: str,
+    llm: "LLMClient | None",
 ) -> dict[str, Any]:
     """
     Use Claude to do a first-pass RoB-2 assessment.
     Returns structured RoB-2 dict — human confirms.
     """
-    if not anthropic_api_key:
+    if llm is None:
         return _mock_rob2()
 
-    import anthropic
     import json
 
     data_text = "\n".join(f"  {k}: {v}" for k, v in extraction_data.items() if v)
@@ -396,14 +388,7 @@ Return ONLY a valid JSON:
 
 JSON only:"""
 
-    client = anthropic.Anthropic(api_key=anthropic_api_key)
-    message = client.messages.create(
-        model="claude-haiku-4-5",
-        max_tokens=600,
-        messages=[{"role": "user", "content": prompt}],
-    )
-
-    raw = message.content[0].text.strip()
+    raw = (await llm.complete(prompt, max_tokens=600)).text.strip()
     if raw.startswith("```"):
         raw = raw.split("```")[1]
         if raw.startswith("json"):

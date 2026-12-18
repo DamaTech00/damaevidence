@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Cochrane Colloquium 2027",
+    "organizer": "Cochrane",
+    "start_date": "2027-11-02",
+    "end_date": "2027-11-04",
+    "location": "ICC Kyoto, Kyoto, Japan",
+    "format": "in_person",
+    "abstract_deadline": null,
+    "registration_deadline": null,
+    "topics": ["evidence synthesis", "systematic reviews", "meta-analysis", "living reviews", "AI-assisted synthesis"],
+    "official_url": "https://colloquium-2027.cochrane.org/",
+    "status": "confirmed",
+    "verified_at": "2026-12-17",
+    "notes": "Dates and venue are on the official site and in Cochrane's announcement (pre-conference meetings on 1 November). No 2027 abstract deadline was published when this entry was checked: look at the official site before planning a submission."
+  },
+  {
+    "name": "19º Congresso Brasileiro de Pneumologia Pediátrica",
+    "organizer": "Sociedade Brasileira de Pediatria (SBP)",
+    "start_date": null,
+    "end_date": null,
+    "location": null,
+    "format": null,
+    "abstract_deadline": "2027-06-09",
+    "registration_deadline": null,
+    "topics": ["pediatrics", "pulmonology", "systematic reviews accepted"],
+    "official_url": "https://www.sbp.com.br/especiais/eventos/19o-congresso-brasileiro-de-pneumologia-pediatrica/trabalhos/",
+    "status": "to_verify",
+    "verified_at": null,
+    "notes": "Submission rules page says systematic reviews, with or without meta-analysis, are accepted (narrative reviews are not). Abstract limit 3000 characters; results 12/07/2027. Event dates were not confirmed: check the official page."
+  }
+]

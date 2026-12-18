@@ -5,6 +5,9 @@ from app.models.decision import Decision, DecisionValue
 from app.models.extraction import Extraction, ExtractionTemplate
 from app.models.fulltext import FullTextDocument, ConversionStatus
 from app.models.login_token import LoginToken
+from app.models.ai_connection import AIConnection
+from app.models.invitation import ProjectInvitation
+from app.models.congress import Congress, CongressWatch
 
 __all__ = [
     "User",
@@ -19,4 +22,8 @@ __all__ = [
     "FullTextDocument",
     "ConversionStatus",
     "LoginToken",
+    "AIConnection",
+    "ProjectInvitation",
+    "Congress",
+    "CongressWatch",
 ]
